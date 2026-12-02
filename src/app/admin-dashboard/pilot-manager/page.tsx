@@ -398,7 +398,7 @@ export default function PilotAdminPanel() {
         setError("");
 
         const response = await fetch(
-          `/api/admin/pilot?page=${page}&limit=${PAGE_SIZE}`,
+          `https://appapi.aiworksforce.com/api/customer-request/admin?status=pending&page=${page}&limit=${PAGE_SIZE}`,
           {
             method: "GET",
             cache: "no-store",

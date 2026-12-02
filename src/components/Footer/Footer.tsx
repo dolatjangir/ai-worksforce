@@ -21,6 +21,7 @@ import {
   Zap,
 } from "lucide-react";
 import Link from "next/link";
+import { FaFacebook, FaInstagram, FaLinkedin, FaThreads } from "react-icons/fa6";
 
 type FooterColumn = {
   title: string;
@@ -596,48 +597,48 @@ export default function Footer() {
               "
             >
               <a
-                href="#"
+                href="https://www.linkedin.com/company/ai-worksforce-intelligence-pvt-ltd/?viewAsMember=true"
                 aria-label="LinkedIn"
                 className="transition-colors hover:text-white"
               >
-                <Linkedin
+                <FaLinkedin
                   className="h-5 w-5"
                   strokeWidth={2}
                 />
               </a>
 
               <a
-                href="#"
-                aria-label="X"
+                href="https://www.instagram.com/aiworksforce/"
+                aria-label="Instagram"
                 className="transition-colors hover:text-white"
               >
-                <X
+                <FaInstagram
                   className="h-[19px] w-[19px]"
                   strokeWidth={1.8}
                 />
               </a>
 
-              <a
-                href="#"
-                aria-label="YouTube"
+                  <a
+                href="https://www.threads.com/@aiworksforce?hl=en"
+                aria-label="Threads"
                 className="transition-colors hover:text-white"
               >
-                <Youtube
+                <FaThreads
                   className="h-5 w-5"
                   strokeWidth={1.8}
                 />
               </a>
-
-              <a
-                href="#"
-                aria-label="Email"
+                   <a
+                href="https://www.facebook.com/profile.php?id=61594833753932"
+                aria-label="Facebook"
                 className="transition-colors hover:text-white"
               >
-                <Mail
+                <FaFacebook
                   className="h-5 w-5"
                   strokeWidth={1.8}
                 />
               </a>
+             
 
               <span className="text-[14px] text-white/65">
                 Made with AI + Human Expertise{" "}

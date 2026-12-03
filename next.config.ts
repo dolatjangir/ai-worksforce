@@ -1,3 +1,4 @@
+
 import withPWAInit from "next-pwa";
 import type { NextConfig } from "next";
 
@@ -9,9 +10,11 @@ const withPWA = withPWAInit({
 });
 
 const nextConfig: NextConfig = {
+  reactStrictMode: true,
+
   images: {
     remotePatterns: [
-        {
+      {
         protocol: "https",
         hostname: "res.cloudinary.com",
         pathname: "/**",
@@ -22,9 +25,12 @@ const nextConfig: NextConfig = {
         pathname: "/**",
       },
     ],
+    formats: ["image/avif", "image/webp"],
   },
-  reactStrictMode: true,
-   turbopack: {}, // Note: turbopack is usually configured via CLI flags in Next 15, but you can leave this if your setup requires it.
+
+  experimental: {
+    webpackMemoryOptimizations: true,
+  },
 };
 
 export default withPWA(nextConfig);

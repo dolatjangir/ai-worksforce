@@ -9,15 +9,15 @@ export default function AOSProvider() {
     AOS.init({
       once: false,         // 🔹 animate every time you scroll into view
       mirror: true,        // 🔹 animate again on scroll up (optional)
-      duration: 900,
+      duration: 600,
       easing: "ease-out-cubic",
-      offset: 120,
+      offset: 100,
     });
 
     // refresh after initial paint
-    setTimeout(() => {
-      AOS.refreshHard();
-    }, 100);
+    // setTimeout(() => {
+    //   AOS.refreshHard();
+    // }, 100);
 
     // recalc on viewport changes
     const handleResize = () => AOS.refresh();

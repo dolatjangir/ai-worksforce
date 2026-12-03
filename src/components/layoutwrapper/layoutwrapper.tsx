@@ -32,7 +32,6 @@ export default function LayoutWrapper({ children }: { children: React.ReactNode 
        {!hideLayout && <ScrollProgressBar position="sticky" top="top-[64px]" className=" max-md:hidden" zIndex="99" />}
       {children}
        {!hideLayout && <WhatsAppChatbot/>}
-    {!hideLayout &&     <WhatsAppChatbot />}
      
       {!hideLayout && <Footer />}
     </>

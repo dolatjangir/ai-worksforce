@@ -51,9 +51,12 @@ export default function RootLayout({
       
       </head>
     
-      <AOSProvider />
+     
 
       <body className="text-gray-900 antialiased hide-scrollbar">
+
+         <AOSProvider />
+
          <SchemaMarkup />
         <div className="bg-gradient-to-br from-blue-50 via-white to-cyan-50">
           <LayoutWrapper>

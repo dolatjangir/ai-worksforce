@@ -4,7 +4,89 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Search, ArrowRight, SlidersHorizontal, X } from "lucide-react";
-import { developers } from "@/data/developers";
+
+const developers = [
+  {
+    id: "1",
+    name: "Rahul Sharma",
+    role: "Full Stack Developer",
+    experience: "2 Years",
+    image: "https://i.pravatar.cc/500?img=12",
+    description:
+      "Experienced full stack developer specializing in modern web applications and scalable backend systems.",
+    skills: ["React", "Next.js", "Node.js", "MongoDB"],
+  },
+  {
+    id: "2",
+    name: "Priya Verma",
+    role: "Frontend Developer",
+    experience: "1 Year",
+    image: "https://i.pravatar.cc/500?img=47",
+    description:
+      "Creative frontend developer focused on responsive interfaces and excellent user experiences.",
+    skills: ["HTML", "CSS", "JavaScript", "React"],
+  },
+  {
+    id: "3",
+    name: "Amit Singh",
+    role: "Backend Developer",
+    experience: "3 Years",
+    image: "https://i.pravatar.cc/500?img=13",
+    description:
+      "Backend developer experienced in API development, databases and server-side applications.",
+    skills: ["Node.js", "Express", "MySQL", "MongoDB"],
+  },
+  {
+    id: "4",
+    name: "Neha Gupta",
+    role: "Python Developer",
+    experience: "2 Years",
+    image: "https://i.pravatar.cc/500?img=44",
+    description:
+      "Python developer passionate about automation, data processing and AI-powered applications.",
+    skills: ["Python", "Django", "FastAPI", "PostgreSQL"],
+  },
+  {
+    id: "5",
+    name: "Vikas Kumar",
+    role: "Full Stack Developer",
+    experience: "4 Years",
+    image: "https://i.pravatar.cc/500?img=14",
+    description:
+      "Full stack engineer building scalable web platforms with modern frontend and backend technologies.",
+    skills: ["React", "Node.js", "TypeScript", "AWS"],
+  },
+  {
+    id: "6",
+    name: "Anjali Mehta",
+    role: "UI/UX Developer",
+    experience: "1 Year",
+    image: "https://i.pravatar.cc/500?img=49",
+    description:
+      "UI/UX designer and frontend developer creating clean and user-friendly digital experiences.",
+    skills: ["Figma", "HTML", "CSS", "Tailwind CSS"],
+  },
+  {
+    id: "7",
+    name: "Rohit Jain",
+    role: "AI/ML Developer",
+    experience: "3 Years",
+    image: "https://i.pravatar.cc/500?img=15",
+    description:
+      "AI and machine learning developer working on intelligent automation and predictive solutions.",
+    skills: ["Python", "TensorFlow", "Machine Learning", "OpenAI"],
+  },
+  {
+    id: "8",
+    name: "Sneha Sharma",
+    role: "Frontend Developer",
+    experience: "2 Years",
+    image: "https://i.pravatar.cc/500?img=45",
+    description:
+      "Frontend developer specializing in interactive web applications and responsive UI development.",
+    skills: ["React", "Next.js", "JavaScript", "Tailwind CSS"],
+  },
+];
 
 export default function DevelopersPage() {
   const [search, setSearch] = useState("");

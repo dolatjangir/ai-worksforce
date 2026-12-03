@@ -36,6 +36,7 @@ import {
 } from 'lucide-react';
 
 import Link from 'next/link'
+import RegisterModal from './RegisterModal';
 
 
 interface SubMenuItem {
@@ -531,7 +532,7 @@ function Header() {
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const [openMobileItem, setOpenMobileItem] = useState<string | null>(null);
   const [openMobileSubItem, setOpenMobileSubItem] = useState<string | null>(null);
-
+    const [isRegisterOpen, setIsRegisterOpen] = useState(false);
   const toggleMobileItem = (label: string) => {
     setOpenMobileItem(prev => (prev === label ? null : label));
     setOpenMobileSubItem(null); 
@@ -816,6 +817,14 @@ function Header() {
                 <button className="px-4 py-2 text-gray-600 hover:text-violet-700 font-semibold text-sm transition-all duration-200 rounded-xl hover:bg-gray-50">
                   Log in
                 </button></Link> */}
+                <div className="hidden lg:flex items-center gap-3">
+
+  <button
+    onClick={() => setIsRegisterOpen(true)}
+    className="rounded-md border border-[#0876ed] px-5 py-2.5 text-sm font-bold text-[#0876ed] transition hover:bg-blue-50"
+  >
+    Register
+  </button>
               <Link href="/start-a-pilot">
                 <button
                   className="hidden items-center gap-0 desktop-lg:gap-2 rounded-md bg-[#0876ed] px-2.5 py-1.5 desktop-lg:px-5 desktop-lg:py-2.5 text-[11px] font-bold text-white shadow-[0_7px_18px_rgba(8,118,237,.2)] transition hover:bg-[#0668d5] xl:flex"
@@ -982,6 +991,15 @@ function Header() {
 
             {/* Sticky Bottom Auth Buttons */}
             <div className='sticky bottom-0 bg-white border-t border-gray-100 pt-5 pb-3 px-1 mt-4'>
+              <button
+  onClick={() => {
+    setIsRegisterOpen(true);
+    setIsMenuOpen(false);
+  }}
+  className="w-full rounded-lg bg-[#0876ed] px-5 py-3 font-semibold text-white"
+>
+  Register
+</button>
               {/* <Link href="/login">
                 <button className="w-full py-3 text-gray-700 font-semibold rounded-xl hover:bg-gray-50 transition-colors">
                   Log in
@@ -997,6 +1015,12 @@ function Header() {
         </div>
       </nav>
     </div>
+       {/* Registration Popup */}
+    
+    <RegisterModal
+      open={isRegisterOpen}
+      onClose={() => setIsRegisterOpen(false)}
+    />
     </>
   )
 }

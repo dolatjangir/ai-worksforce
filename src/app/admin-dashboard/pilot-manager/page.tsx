@@ -401,7 +401,6 @@ export default function PilotAdminPanel() {
           `https://appapi.aiworksforce.com/api/customer-request/admin?status=pending&page=${page}&limit=${PAGE_SIZE}`,
           {
             method: "GET",
-            
             credentials: "include",
           }
         );

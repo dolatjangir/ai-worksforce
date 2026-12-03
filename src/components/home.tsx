@@ -633,93 +633,92 @@ Choose How You Want to Work With Us.
 ========================================================= */}
 
 
-{/* SECTION */}
+<section className="py-16">
 
-<section className="bg-white py-14 sm:py-16">
-  <div className="mx-auto max-w-[1500px] px-5 lg:px-12">
+  <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <span className="text-sm font-bold uppercase tracking-wider text-[#0876ed]">
+        Our Talent
+      </span>
 
-    <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-      <div>
-        <div className="text-sm font-extrabold uppercase text-[#0876ed]">
-          Our Talent Network
+      <h2 className="mt-2 text-3xl font-extrabold text-[#071744]">
+        Meet Our Developers
+      </h2>
+
+      <p className="mt-2 text-slate-500">
+        Explore skilled developers ready to work on your projects.
+      </p>
+    </div>
+
+    <Link
+      href="/developers"
+      className="inline-flex items-center gap-2 rounded-lg bg-[#0876ed] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#0668d5]"
+    >
+      View All Developers
+      <ArrowRight size={18} />
+    </Link>
+  </div>
+
+  <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+
+    {developers.slice(0, 4).map((developer) => (
+      <button
+        key={developer.id}
+        onClick={() => setSelectedDeveloper(developer)}
+        className="group overflow-hidden rounded-xl border border-slate-200 bg-white text-left transition duration-300 hover:-translate-y-1 hover:border-[#0876ed] hover:shadow-xl"
+      >
+        <div className="relative h-60 overflow-hidden bg-[#edf5ff]">
+          <img
+            src={developer.image}
+            alt={developer.name}
+            className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+          />
+
+          <span className="absolute bottom-3 left-3 rounded-full bg-white px-3 py-1 text-xs font-bold text-[#0876ed] shadow">
+            {developer.experience} Experience
+          </span>
         </div>
 
-        <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-[#071744] sm:text-3xl">
-          Meet Our Expert Developers
-        </h2>
+        <div className="p-4">
+          <h3 className="text-lg font-extrabold text-[#071744]">
+            {developer.name}
+          </h3>
 
-        <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500 sm:text-base">
-          Explore our network of skilled developers, AI engineers and
-          technology professionals ready to work on your projects.
-        </p>
-      </div>
+          <p className="mt-1 text-sm font-bold text-[#0876ed]">
+            {developer.role}
+          </p>
 
-      <div className="text-sm font-bold text-[#0876ed]">
-        Skilled People. Smart Solutions.
-      </div>
-    </div>
+          <p className="mt-3 line-clamp-2 text-sm leading-6 text-slate-500">
+            {developer.description}
+          </p>
 
-    {/* DEVELOPER CARDS */}
-
-    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-
-      {developers.map((developer) => (
-        <button
-          key={developer.id}
-          onClick={() => setSelectedDeveloper(developer)}
-          className="group overflow-hidden rounded-xl border border-slate-200 bg-white text-left transition duration-300 hover:-translate-y-1 hover:border-[#0876ed] hover:shadow-xl"
-        >
-          <div className="relative h-60 overflow-hidden bg-[#edf5ff]">
-            <img
-              src={developer.image}
-              alt={developer.name}
-              className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-            />
-
-            <span className="absolute bottom-3 left-3 rounded-full bg-white px-3 py-1 text-xs font-bold text-[#0876ed] shadow">
-              {developer.experience} Experience
-            </span>
-          </div>
-
-          <div className="p-4">
-            <h3 className="text-lg font-extrabold text-[#071744]">
-              {developer.name}
-            </h3>
-
-            <p className="mt-1 text-sm font-bold text-[#0876ed]">
-              {developer.role}
-            </p>
-
-            <p className="mt-3 line-clamp-2 text-sm leading-6 text-slate-500">
-              {developer.description}
-            </p>
-
-            <div className="mt-4 flex flex-wrap gap-2">
-              {developer.skills.slice(0, 3).map((skill) => (
-                <span
-                  key={skill}
-                  className="rounded-md bg-[#edf6ff] px-2 py-1 text-xs font-semibold text-[#0876ed]"
-                >
-                  {skill}
-                </span>
-              ))}
-            </div>
-
-            <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-3">
-              <span className="text-sm font-bold text-[#071744]">
-                View Full Profile
+          <div className="mt-4 flex flex-wrap gap-2">
+            {developer.skills.slice(0, 3).map((skill) => (
+              <span
+                key={skill}
+                className="rounded-md bg-[#edf6ff] px-2 py-1 text-xs font-semibold text-[#0876ed]"
+              >
+                {skill}
               </span>
-              <ArrowRight
-                size={17}
-                className="text-[#0876ed] transition group-hover:translate-x-1"
-              />
-            </div>
+            ))}
           </div>
-        </button>
-      ))}
 
-    </div>
+          <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-3">
+            <span className="text-sm font-bold text-[#071744]">
+              View Full Profile
+            </span>
+
+            <ArrowRight
+              size={17}
+              className="text-[#0876ed] transition group-hover:translate-x-1"
+            />
+          </div>
+        </div>
+      </button>
+    ))}
+
   </div>
+
 </section>
 
 {/* =========================================================

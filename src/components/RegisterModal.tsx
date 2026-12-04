@@ -32,7 +32,8 @@ const labelClass =
   "mb-1.5 block text-sm font-semibold text-[#071744]";
 
 
-  type ActionState = {
+
+type ActionState = {
   success: boolean;
   message: string;
 };
@@ -42,23 +43,23 @@ const initialState: ActionState = {
   message: "",
 };
 
+// ==========================================
+// COMPANY REGISTRATION
+// ==========================================
 
 async function companyRegisterAction(
   prevState: ActionState,
   formData: FormData
 ): Promise<ActionState> {
   try {
-    const response = await fetch(
-      "/api/auth/register/company",
-      {
-        method: "POST",
-        body: formData,
-      }
-    );
+    const response = await fetch("/api/register/company", {
+      method: "POST",
+      body: formData,
+    });
 
     const result = await response.json();
 
-    if (!response.ok) {
+    if (!response.ok || !result.success) {
       return {
         success: false,
         message: result.message || "Company registration failed.",
@@ -70,6 +71,8 @@ async function companyRegisterAction(
       message: result.message || "Company registered successfully!",
     };
   } catch (error) {
+    console.error("COMPANY REGISTRATION ERROR:", error);
+
     return {
       success: false,
       message: "Something went wrong. Please try again.",
@@ -77,34 +80,57 @@ async function companyRegisterAction(
   }
 }
 
+// ==========================================
+// JOBSEEKER REGISTRATION
+// ==========================================
 
 async function jobSeekerRegisterAction(
   prevState: ActionState,
   formData: FormData
 ): Promise<ActionState> {
   try {
-    const response = await fetch(
-      "/api/auth/register/jobseeker",
-      {
-        method: "POST",
-        body: formData,
+    const payload = new FormData();
+
+    formData.forEach((value, key) => {
+      if (key === "skills" && typeof value === "string") {
+        const skills = value
+          .split(",")
+          .map((skill) => skill.trim())
+          .filter(Boolean);
+
+        payload.append("skills", JSON.stringify(skills));
+      } else if (key === "projects" && typeof value === "string") {
+        const projects = value.trim()
+          ? [{ description: value.trim() }]
+          : [];
+
+        payload.append("projects", JSON.stringify(projects));
+      } else {
+        payload.append(key, value);
       }
-    );
+    });
+
+    const response = await fetch("/api/register/jobseeker", {
+      method: "POST",
+      body: payload,
+    });
 
     const result = await response.json();
 
-    if (!response.ok) {
+    if (!response.ok || !result.success) {
       return {
         success: false,
-        message: result.message || "Job seeker registration failed.",
+        message: result.message || "Jobseeker registration failed.",
       };
     }
 
     return {
       success: true,
-      message: result.message || "Registration successful!",
+      message: result.message || "Jobseeker registered successfully!",
     };
   } catch (error) {
+    console.error("JOBSEEKER REGISTRATION ERROR:", error);
+
     return {
       success: false,
       message: "Something went wrong. Please try again.",

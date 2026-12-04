@@ -301,7 +301,7 @@ export default function DashboardPage() {
   };
 
   return (
-    <MasterProtectedRoute>
+    <>
       {/* h-screen + overflow-hidden locks the page to viewport height on desktop */}
       <main
         className={`h-screen overflow-hidden bg-white text-[var(--color-heading)] flex flex-col ${inter.className}`}
@@ -571,6 +571,6 @@ export default function DashboardPage() {
           </div>
         </div>
       </main>
-    </MasterProtectedRoute>
+    </>
   );
 }

@@ -1,28 +1,88 @@
-// 🧩 Core Admin Structure — aligned with Mongoose schema
+
+// ==========================================
+// USER ROLES
+// ==========================================
+
+export type UserRole = "ADMIN" | "COMPANY" | "JOBSEEKER";
+
+// ==========================================
+// EXISTING ADMIN STRUCTURE
+// Keep existing Admin fields for compatibility
+// ==========================================
+
 export interface Admin {
   _id?: string;
   name: string;
   email: string;
-  password?: string; // usually excluded in responses, but useful for create forms
+  password?: string;
   role: "administrator" | "city_admin" | "user" | "client_admin";
   city?: string;
   phone?: string;
   status?: "active" | "inactive";
   AddressLine1?: string;
   AddressLine2?: string;
-  createdBy?: string; // ObjectId reference to another Admin
+  createdBy?: string;
   createdAt?: string;
   updatedAt?: string;
   [key: string]: any;
 }
 
-// 🔑 Login credentials
+// ==========================================
+// COMPANY ACCOUNT
+// Aligned with Prisma Company model
+// ==========================================
+
+export interface Company {
+  id: string;
+  role: "COMPANY";
+  companyName: string;
+  contactPerson: string;
+  email: string;
+  phone: string;
+  projectTitle: string;
+  projectDescription: string;
+  expertSkillsRequired: string;
+  isActive: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+// ==========================================
+// JOBSEEKER ACCOUNT
+// Aligned with Prisma Jobseeker model
+// ==========================================
+
+export interface Jobseeker {
+  id: string;
+  role: "JOBSEEKER";
+  fullName: string;
+  email: string;
+  phone: string;
+  profileImage?: string | null;
+  qualification: string;
+  knowledgeLevel: string;
+  skills?: unknown;
+  projects?: unknown;
+  resume?: string | null;
+  description?: string | null;
+  isActive: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+// ==========================================
+// LOGIN CREDENTIALS
+// ==========================================
+
 export interface LoginCredentials {
   email: string;
   password: string;
 }
 
-// 🧾 Signup / Create Admin input
+// ==========================================
+// EXISTING ADMIN CREATE INPUT
+// ==========================================
+
 export interface CreateAdminData {
   name: string;
   email: string;
@@ -30,13 +90,16 @@ export interface CreateAdminData {
   role: string;
   city?: string;
   phone?: string;
-  status?:String;
-  company?:string;
+  status?: string;
+  company?: string;
   AddressLine1?: string;
   AddressLine2?: string;
 }
 
-// ✏️ Update Admin details (excluding password)
+// ==========================================
+// EXISTING ADMIN UPDATE INPUT
+// ==========================================
+
 export interface UpdateAdminDetailsData {
   name?: string;
   email?: string;
@@ -48,29 +111,49 @@ export interface UpdateAdminDetailsData {
   AddressLine2?: string;
 }
 
-// 🔒 Password update payload
+// ==========================================
+// PASSWORD UPDATE
+// ==========================================
+
 export interface UpdatePasswordData {
   oldPassword?: string;
   newPassword: string;
 }
 
-// 🌐 Generic API Response
+// ==========================================
+// AUTHENTICATION API RESPONSE
+// Supports all three account types
+// ==========================================
+
 export interface AuthApiResponse {
   success: boolean;
   message: string;
+
+  role?: UserRole;
+
   admin?: Admin;
-  admins?: Admin[]; 
-  adminData?: Admin; 
+  adminData?: Admin;
+  admins?: Admin[];
+
+  company?: Company;
+  companyData?: Company;
+
+  jobseeker?: Jobseeker;
+  jobseekerData?: Jobseeker;
+
   token?: string;
 }
 
-export interface usersGetDataInterface{
-  _id:string;
-  name:string;
+// ==========================================
+// EXISTING USER INTERFACES
+// ==========================================
+
+export interface usersGetDataInterface {
+  _id: string;
+  name: string;
 }
 
-
-export interface userDeleteDialogueInterface{
-  _id?:string;
-  name:string;
+export interface userDeleteDialogueInterface {
+  _id?: string;
+  name: string;
 }

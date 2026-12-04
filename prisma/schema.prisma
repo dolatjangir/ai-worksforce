@@ -7,8 +7,10 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-enum AdminRole {
+enum UserRole {
   ADMIN
+  COMPANY
+  JOBSEEKER
 }
 
 model AdminUser {
@@ -20,7 +22,7 @@ model AdminUser {
 
   passwordHash String? @db.VarChar(255)
 
-  role AdminRole @default(ADMIN)
+  role UserRole @default(ADMIN)
 
   isActive Boolean @default(true)
 
@@ -34,6 +36,57 @@ model AdminUser {
 
   @@index([role, isActive])
 }
+
+model Company {
+  id String @id @default(cuid())
+
+  companyName           String @db.VarChar(160)
+  contactPerson         String @db.VarChar(120)
+  email                 String @unique @db.VarChar(254)
+  phone                 String @db.VarChar(30)
+  passwordHash          String @db.VarChar(255)
+
+  projectTitle          String @db.VarChar(200)
+  projectDescription    String @db.Text
+  expertSkillsRequired  String @db.Text
+
+  isActive Boolean @default(true)
+  role UserRole @default(COMPANY)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([isActive])
+  @@index([createdAt])
+}
+
+model Jobseeker {
+  id String @id @default(cuid())
+
+  fullName      String @db.VarChar(160)
+  email         String @unique @db.VarChar(254)
+  phone         String @db.VarChar(30)
+  passwordHash  String @db.VarChar(255)
+
+  profileImage  String? @db.VarChar(500)
+  qualification String @db.VarChar(200)
+  knowledgeLevel String @db.VarChar(100)
+
+  skills        Json?
+  projects      Json?
+
+  resume        String? @db.VarChar(500)
+  description   String? @db.Text
+
+  isActive Boolean @default(true)
+  role UserRole @default(JOBSEEKER)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([isActive])
+  @@index([createdAt])
+}
+
 
 model SocialAccount {
   id     String @id @default(cuid())

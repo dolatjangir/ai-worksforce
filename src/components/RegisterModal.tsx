@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useRef, useState, type FormEvent, type ChangeEvent } from "react";
+import { useRef, useState, useActionState, type FormEvent, type ChangeEvent } from "react";
 import {
   X,
   Building2,
@@ -31,6 +31,90 @@ const inputClass =
 const labelClass =
   "mb-1.5 block text-sm font-semibold text-[#071744]";
 
+
+  type ActionState = {
+  success: boolean;
+  message: string;
+};
+
+const initialState: ActionState = {
+  success: false,
+  message: "",
+};
+
+
+async function companyRegisterAction(
+  prevState: ActionState,
+  formData: FormData
+): Promise<ActionState> {
+  try {
+    const response = await fetch(
+      "/api/auth/register/company",
+      {
+        method: "POST",
+        body: formData,
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      return {
+        success: false,
+        message: result.message || "Company registration failed.",
+      };
+    }
+
+    return {
+      success: true,
+      message: result.message || "Company registered successfully!",
+    };
+  } catch (error) {
+    return {
+      success: false,
+      message: "Something went wrong. Please try again.",
+    };
+  }
+}
+
+
+async function jobSeekerRegisterAction(
+  prevState: ActionState,
+  formData: FormData
+): Promise<ActionState> {
+  try {
+    const response = await fetch(
+      "/api/auth/register/jobseeker",
+      {
+        method: "POST",
+        body: formData,
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      return {
+        success: false,
+        message: result.message || "Job seeker registration failed.",
+      };
+    }
+
+    return {
+      success: true,
+      message: result.message || "Registration successful!",
+    };
+  } catch (error) {
+    return {
+      success: false,
+      message: "Something went wrong. Please try again.",
+    };
+  }
+}
+
+
+
+
 export default function RegisterModal({
   open,
   onClose,
@@ -42,7 +126,23 @@ export default function RegisterModal({
 
   const [imagePreview, setImagePreview] = useState<string | null>(null);
 
-  const [isSubmitting, setIsSubmitting] = useState(false);
+const [
+  companyState,
+  companyAction,
+  isCompanyPending,
+] = useActionState(
+  companyRegisterAction,
+  initialState
+);
+
+const [
+  jobSeekerState,
+  jobSeekerAction,
+  isJobSeekerPending,
+] = useActionState(
+  jobSeekerRegisterAction,
+  initialState
+);
 
   const resumeRef = useRef<HTMLInputElement>(null);
   const imageRef = useRef<HTMLInputElement>(null);
@@ -94,84 +194,7 @@ export default function RegisterModal({
     setImagePreview(previewUrl);
   };
 
-  // Company form submit
-  const handleCompanySubmit = async (
-    e: FormEvent<HTMLFormElement>
-  ) => {
-    e.preventDefault();
 
-    const formData = new FormData(e.currentTarget);
-
-    setIsSubmitting(true);
-
-    try {
-      // Connect your company registration API here.
-      // Example:
-      // await fetch("/api/auth/register/company", {
-      //   method: "POST",
-      //   body: formData,
-      // });
-
-      console.log("Company Registration Data:");
-
-      formData.forEach((value, key) => {
-        console.log(key, value);
-      });
-
-      alert("Company form submitted. API integration is pending.");
-    } catch (error) {
-      console.error("Company registration error:", error);
-      alert("Something went wrong. Please try again.");
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  // Job seeker form submit
-  const handleJobSeekerSubmit = async (
-    e: FormEvent<HTMLFormElement>
-  ) => {
-    e.preventDefault();
-
-    if (!resume) {
-      alert("Please upload your resume.");
-      return;
-    }
-
-    if (!profileImage) {
-      alert("Please upload your profile image.");
-      return;
-    }
-
-    const formData = new FormData(e.currentTarget);
-
-    formData.set("resume", resume);
-    formData.set("profileImage", profileImage);
-
-    setIsSubmitting(true);
-
-    try {
-      // Connect your job seeker registration API here.
-      // Example:
-      // await fetch("/api/auth/register/jobseeker", {
-      //   method: "POST",
-      //   body: formData,
-      // });
-
-      console.log("Job Seeker Registration Data:");
-
-      formData.forEach((value, key) => {
-        console.log(key, value);
-      });
-
-      alert("Job seeker form submitted. API integration is pending.");
-    } catch (error) {
-      console.error("Job seeker registration error:", error);
-      alert("Something went wrong. Please try again.");
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
 
   const switchTab = (tab: TabType) => {
     setActiveTab(tab);
@@ -282,11 +305,10 @@ export default function RegisterModal({
           ====================================== */}
           {activeTab === "company" && (
 
-            <form
-              onSubmit={handleCompanySubmit}
-              encType="multipart/form-data"
-              className="space-y-5"
-            >
+           <form
+  action={companyAction}
+  className="space-y-5"
+>
 
               <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
                 <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-[#0876ed]">
@@ -453,14 +475,23 @@ export default function RegisterModal({
 
               {/* SUBMIT */}
               <button
-                type="submit"
-                disabled={isSubmitting}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#0876ed] px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-blue-100 transition hover:bg-[#0663c9] disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                {isSubmitting ? "Submitting..." : "Register as Company"}
-                {!isSubmitting && <Building2 size={18} />}
-              </button>
-
+  type="submit"
+  disabled={isCompanyPending}
+  className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#0876ed] px-5 py-3.5 text-sm font-bold text-white disabled:opacity-60"
+>
+  {isCompanyPending ? "Submitting..." : "Register as Company"}
+</button>
+{companyState.message && (
+  <p
+    className={
+      companyState.success
+        ? "text-green-600 text-sm"
+        : "text-red-600 text-sm"
+    }
+  >
+    {companyState.message}
+  </p>
+)}
             </form>
           )}
 
@@ -469,11 +500,10 @@ export default function RegisterModal({
           ====================================== */}
           {activeTab === "jobseeker" && (
 
-            <form
-              onSubmit={handleJobSeekerSubmit}
-              encType="multipart/form-data"
-              className="space-y-5"
-            >
+           <form
+  action={jobSeekerAction}
+  className="space-y-5"
+>
 
               <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
 
@@ -808,14 +838,27 @@ export default function RegisterModal({
               </div>
 
               {/* SUBMIT */}
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#0876ed] px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-blue-100 transition hover:bg-[#0663c9] disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                {isSubmitting ? "Submitting..." : "Register as Job Seeker"}
-                {!isSubmitting && <UserRound size={18} />}
-              </button>
+             <button
+  type="submit"
+  disabled={isJobSeekerPending}
+  className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#0876ed] px-5 py-3.5 text-sm font-bold text-white disabled:opacity-60"
+>
+  {isJobSeekerPending
+    ? "Submitting..."
+    : "Register as Job Seeker"}
+</button>
+
+{jobSeekerState.message && (
+  <p
+    className={
+      jobSeekerState.success
+        ? "text-green-600 text-sm"
+        : "text-red-600 text-sm"
+    }
+  >
+    {jobSeekerState.message}
+  </p>
+)}
 
             </form>
           )}

@@ -40,18 +40,18 @@ model AdminUser {
 model Company {
   id String @id @default(cuid())
 
-  companyName           String @db.VarChar(160)
-  contactPerson         String @db.VarChar(120)
-  email                 String @unique @db.VarChar(254)
-  phone                 String @db.VarChar(30)
-  passwordHash          String @db.VarChar(255)
+  companyName   String @db.VarChar(160)
+  contactPerson String @db.VarChar(120)
+  email         String @unique @db.VarChar(254)
+  phone         String @db.VarChar(30)
+  passwordHash  String @db.VarChar(255)
 
-  projectTitle          String @db.VarChar(200)
-  projectDescription    String @db.Text
-  expertSkillsRequired  String @db.Text
+  projectTitle         String @db.VarChar(200)
+  projectDescription   String @db.Text
+  expertSkillsRequired String @db.Text
 
-  isActive Boolean @default(true)
-  role UserRole @default(COMPANY)
+  isActive  Boolean  @default(true)
+  role      UserRole @default(COMPANY)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -62,23 +62,23 @@ model Company {
 model Jobseeker {
   id String @id @default(cuid())
 
-  fullName      String @db.VarChar(160)
-  email         String @unique @db.VarChar(254)
-  phone         String @db.VarChar(30)
-  passwordHash  String @db.VarChar(255)
+  fullName     String @db.VarChar(160)
+  email        String @unique @db.VarChar(254)
+  phone        String @db.VarChar(30)
+  passwordHash String @db.VarChar(255)
 
-  profileImage  String? @db.VarChar(500)
-  qualification String @db.VarChar(200)
-  knowledgeLevel String @db.VarChar(100)
+  profileImage   String? @db.VarChar(500)
+  qualification  String  @db.VarChar(200)
+  knowledgeLevel String  @db.VarChar(100)
 
-  skills        Json?
-  projects      Json?
+  skills   Json?
+  projects Json?
 
-  resume        String? @db.VarChar(500)
-  description   String? @db.Text
+  resume      String? @db.VarChar(500)
+  description String? @db.Text
 
-  isActive Boolean @default(true)
-  role UserRole @default(JOBSEEKER)
+  isActive Boolean  @default(true)
+  role     UserRole @default(JOBSEEKER)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -86,7 +86,6 @@ model Jobseeker {
   @@index([isActive])
   @@index([createdAt])
 }
-
 
 model SocialAccount {
   id     String @id @default(cuid())

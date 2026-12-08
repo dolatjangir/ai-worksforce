@@ -18,10 +18,10 @@ export default async function AuthRedirectPage() {
       redirect("/admin-dashboard");
 
     case "COMPANY":
-      redirect("/company/dashboard");
+      redirect("/client-dashboard/company");
 
     case "JOBSEEKER":
-      redirect("/jobseeker/dashboard");
+      redirect("/client-dashboard/jobseeker");
 
     default:
       redirect("/login");

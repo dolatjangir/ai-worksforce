@@ -71,7 +71,7 @@ export const authConfig: NextAuthConfig = {
       }
 
       // Protect Company dashboard.
-      if (pathname.startsWith("/company/dashboard")) {
+      if (pathname.startsWith("/client-dashboard/company")) {
         if (!user) return false;
 
         if (role !== "COMPANY") {
@@ -84,7 +84,7 @@ export const authConfig: NextAuthConfig = {
       }
 
       // Protect Jobseeker dashboard.
-      if (pathname.startsWith("/jobseeker/dashboard")) {
+      if (pathname.startsWith("/client-dashboard/jobseeker")) {
         if (!user) return false;
 
         if (role !== "JOBSEEKER") {

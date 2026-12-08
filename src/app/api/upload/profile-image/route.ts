@@ -133,14 +133,20 @@ export async function POST(request: NextRequest) {
       }
     );
   } catch (error) {
-    console.error("PROFILE IMAGE UPLOAD ERROR:", error);
+  const errorMessage =
+    error instanceof Error ? error.message : String(error);
 
-    return NextResponse.json(
-      {
-        success: false,
-        message: "Unable to upload profile image. Please try again.",
-      },
-      { status: 500 }
-    );
-  }
+  console.error("PROFILE IMAGE UPLOAD ERROR:", error);
+
+  return NextResponse.json(
+    {
+      success: false,
+      message: "Unable to upload profile image.",
+      debug:
+        process.env.NODE_ENV === "development"
+          ? errorMessage
+          : undefined,
+    },
+    { status: 500 }
+  );
 }

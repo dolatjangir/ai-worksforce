@@ -1,10 +1,9 @@
+
 "use server";
 
 import { AuthError } from "next-auth";
-
 import { signIn } from "@/auth";
 import { loginSchema } from "./validations/auth";
-
 
 export type LoginState =
   | {
@@ -14,7 +13,7 @@ export type LoginState =
 
 export async function authenticate(
   _previousState: LoginState,
-  formData: FormData,
+  formData: FormData
 ): Promise<LoginState> {
   const parsed = loginSchema.safeParse({
     email: formData.get("email"),
@@ -31,15 +30,11 @@ export async function authenticate(
     await signIn("credentials", {
       email: parsed.data.email,
       password: parsed.data.password,
-      redirectTo: "/admin-dashboard",
+      redirectTo: "/auth/redirect",
     });
 
     return undefined;
   } catch (error) {
-    /*
-     * Auth.js uses NEXT_REDIRECT internally on successful
-     * authentication. Never swallow unknown errors.
-     */
     if (error instanceof AuthError) {
       if (error.type === "CredentialsSignin") {
         return {
@@ -58,12 +53,12 @@ export async function authenticate(
 
 export async function signInWithGoogle() {
   await signIn("google", {
-    redirectTo: "/admin-dashboard",
+    redirectTo: "/auth/redirect",
   });
 }
 
 export async function signInWithMicrosoft() {
   await signIn("microsoft-entra-id", {
-    redirectTo: "/admin-dashboard",
+    redirectTo: "/auth/redirect",
   });
 }

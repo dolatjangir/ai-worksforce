@@ -1,4 +1,3 @@
-// src/auth.ts
 
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
@@ -9,6 +8,94 @@ import bcrypt from "bcryptjs";
 import { authConfig } from "@/auth.config";
 import { prisma } from "../lib/prisma";
 
+type AccountRole = "ADMIN" | "COMPANY" | "JOBSEEKER";
+
+type LoginAccount = {
+  id: string;
+  name: string;
+  email: string;
+  passwordHash: string;
+  isActive: boolean;
+  role: AccountRole;
+};
+
+// Find an account in the three account tables.
+async function findAccountByEmail(
+  email: string
+): Promise<LoginAccount | null> {
+  const admin = await prisma.adminUser.findUnique({
+    where: { email },
+    select: {
+      id: true,
+      fullName: true,
+      email: true,
+      passwordHash: true,
+      isActive: true,
+      role: true,
+    },
+  });
+
+  if (admin) {
+      if (!admin.passwordHash) {
+    return null;
+  }
+    return {
+      id: admin.id,
+      name: admin.fullName,
+      email: admin.email,
+      passwordHash: admin.passwordHash,
+      isActive: admin.isActive,
+      role: "ADMIN",
+    };
+  }
+
+  const company = await prisma.company.findUnique({
+    where: { email },
+    select: {
+      id: true,
+      companyName: true,
+      contactPerson: true,
+      email: true,
+      passwordHash: true,
+      isActive: true,
+    },
+  });
+
+  if (company) {
+    return {
+      id: company.id,
+      name: company.contactPerson || company.companyName,
+      email: company.email,
+      passwordHash: company.passwordHash,
+      isActive: company.isActive,
+      role: "COMPANY",
+    };
+  }
+
+  const jobseeker = await prisma.jobseeker.findUnique({
+    where: { email },
+    select: {
+      id: true,
+      fullName: true,
+      email: true,
+      passwordHash: true,
+      isActive: true,
+    },
+  });
+
+  if (jobseeker) {
+    return {
+      id: jobseeker.id,
+      name: jobseeker.fullName,
+      email: jobseeker.email,
+      passwordHash: jobseeker.passwordHash,
+      isActive: jobseeker.isActive,
+      role: "JOBSEEKER",
+    };
+  }
+
+  return null;
+}
 
 const providers = [
   Credentials({
@@ -19,7 +106,6 @@ const providers = [
         label: "Email",
         type: "email",
       },
-
       password: {
         label: "Password",
         type: "password",
@@ -37,52 +123,33 @@ const providers = [
         return null;
       }
 
-      const admin = await prisma.adminUser.findUnique({
-        where: {
-          email,
-        },
-      });
+      const account = await findAccountByEmail(email);
 
-      if (!admin) {
-        return null;
-      }
-
-      if (!admin.isActive) {
-        return null;
-      }
-
-      if (admin.role !== "ADMIN") {
-        return null;
-      }
-
-      if (!admin.passwordHash) {
+      if (!account || !account.isActive) {
         return null;
       }
 
       const passwordMatches = await bcrypt.compare(
         password,
-        admin.passwordHash,
+        account.passwordHash
       );
 
       if (!passwordMatches) {
         return null;
       }
 
-      await prisma.adminUser.update({
-        where: {
-          id: admin.id,
-        },
-
-        data: {
-          lastLoginAt: new Date(),
-        },
-      });
+      if (account.role === "ADMIN") {
+        await prisma.adminUser.update({
+          where: { id: account.id },
+          data: { lastLoginAt: new Date() },
+        });
+      }
 
       return {
-        id: String(admin.id),
-        name: admin.fullName,
-        email: admin.email,
-        role: "ADMIN",
+        id: account.id,
+        name: account.name,
+        email: account.email,
+        role: account.role,
       };
     },
   }),
@@ -97,12 +164,9 @@ const providers = [
   process.env.AUTH_MICROSOFT_ENTRA_ID_ISSUER
     ? [
         MicrosoftEntraID({
-          clientId:
-            process.env.AUTH_MICROSOFT_ENTRA_ID_ID,
-
+          clientId: process.env.AUTH_MICROSOFT_ENTRA_ID_ID,
           clientSecret:
             process.env.AUTH_MICROSOFT_ENTRA_ID_SECRET,
-
           issuer:
             process.env.AUTH_MICROSOFT_ENTRA_ID_ISSUER,
         }),
@@ -117,8 +181,9 @@ export const {
   auth,
 } = NextAuth({
   ...authConfig,
-  
- trustHost: true,
+
+  trustHost: true,
+
   session: {
     strategy: "jwt",
     maxAge: 8 * 60 * 60,
@@ -126,80 +191,56 @@ export const {
 
   providers,
 
- callbacks: {
-  async signIn({ user }) {
-    const email = user.email
-      ?.trim()
-      .toLowerCase();
+  callbacks: {
+    async signIn({ user }) {
+      const email = user.email?.trim().toLowerCase();
 
-    if (!email) {
-      return false;
-    }
+      if (!email) {
+        return false;
+      }
 
-    const admin =
-      await prisma.adminUser.findUnique({
-        where: {
-          email,
-        },
-        select: {
-          id: true,
-          role: true,
-          isActive: true,
-        },
-      });
+      const account = await findAccountByEmail(email);
 
-    if (!admin) {
-      return false;
-    }
+      if (!account || !account.isActive) {
+        return false;
+      }
 
-    if (!admin.isActive) {
-      return false;
-    }
+      user.id = account.id;
+      user.name = account.name;
+      user.role = account.role;
 
-    if (admin.role !== "ADMIN") {
-      return false;
-    }
+      return true;
+    },
 
-    return true;
+    async jwt({ token, user }) {
+      if (user?.email) {
+        const email = user.email.trim().toLowerCase();
+        const account = await findAccountByEmail(email);
+
+        if (account && account.isActive) {
+          token.sub = account.id;
+          token.userId = account.id;
+          token.role = account.role;
+          token.name = account.name;
+          token.email = account.email;
+        }
+      }
+
+      return token;
+    },
+
+    async session({ session, token }) {
+      if (session.user) {
+        const sessionUser = session.user as typeof session.user & {
+          id?: string;
+          role?: AccountRole;
+        };
+
+        sessionUser.id = String(token.userId ?? token.sub ?? "");
+        sessionUser.role = token.role as AccountRole;
+      }
+
+      return session;
+    },
   },
-
-async jwt({ token, user }) {
-  if (user?.email) {
-    const admin = await prisma.adminUser.findUnique({
-      where: {
-        email: user.email.trim().toLowerCase(),
-      },
-      select: {
-        id: true,
-        fullName: true,
-        email: true,
-        role: true,
-        isActive: true,
-      },
-    });
-
-    if (
-      admin &&
-      admin.isActive &&
-      admin.role === "ADMIN"
-    ) {
-      token.adminUserId = admin.id;
-      token.role = "ADMIN";
-      token.name = admin.fullName;
-      token.email = admin.email;
-    }
-  }
-
-  return token;
-},
-
- async session({ session, token }) {
-  if (session.user && token.adminUserId) {
-    session.user.id = token.adminUserId;
-    session.user.role = "ADMIN";
-  }
-
-  return session;
-},
-},
 });

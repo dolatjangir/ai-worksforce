@@ -1,22 +1,29 @@
+
 import "next-auth";
 import "next-auth/jwt";
 
+type AccountRole = "ADMIN" | "COMPANY" | "JOBSEEKER";
+
 declare module "next-auth" {
   interface User {
-    role?: "ADMIN";
+    id: string;
+    role: AccountRole;
   }
 
   interface Session {
     user: {
       id: string;
-      role: "ADMIN" | "USER";
-    } & Session["user"];
+      role: AccountRole;
+    } & DefaultSession["user"];
   }
 }
 
 declare module "next-auth/jwt" {
   interface JWT {
+    userId?: string;
     adminUserId?: string;
-    role?: "ADMIN";
+    role?: AccountRole;
   }
 }
+
+import type { DefaultSession } from "next-auth";

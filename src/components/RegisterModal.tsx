@@ -85,6 +85,7 @@ async function companyRegisterAction(
 // ==========================================
 
 
+
 async function jobSeekerRegisterAction(
   _prevState: ActionState,
   formData: FormData
@@ -113,61 +114,84 @@ async function jobSeekerRegisterAction(
 
     console.log("2. Files validated");
 
-    // Upload profile image to Cloudinary
-    const { uploadToCloudinary } = await import("@/utils/cloudinary");
+    // --------------------------------
+    // UPLOAD IMAGE TO SERVER API
+    // --------------------------------
 
-    const profileImageUrl = await uploadToCloudinary(profileImage);
+    const imageFormData = new FormData();
+    imageFormData.append("file", profileImage);
 
-    if (!profileImageUrl) {
-      console.error("Cloudinary upload failed");
+    console.log("3. Uploading image to Cloudinary");
+
+    const imageResponse = await fetch(
+      "/api/upload/profile-image",
+      {
+        method: "POST",
+        body: imageFormData,
+      }
+    );
+
+    const imageResult = await imageResponse.json();
+
+    if (!imageResponse.ok || !imageResult.success || !imageResult.imageUrl) {
+      console.error("Cloudinary upload failed:", imageResult);
 
       return {
         success: false,
-        message: "Profile image upload failed. Please try again.",
+        message: imageResult.message || "Profile image upload failed.",
       };
     }
 
-    console.log("3. Cloudinary upload successful");
+    const profileImageUrl: string = imageResult.imageUrl;
 
-    // Prepare registration data
+    console.log("4. Cloudinary upload successful");
+
+    // --------------------------------
+    // PREPARE JOBSEEKER REGISTRATION
+    // --------------------------------
+
     const registrationData = new FormData();
 
     for (const [key, value] of formData.entries()) {
-      if (key === "profileImage") continue;
+      if (key === "profileImage") {
+        continue;
+      }
 
       if (key === "skills" && typeof value === "string") {
-        registrationData.append(
-          "skills",
-          JSON.stringify(
-            value.split(",").map((skill) => skill.trim()).filter(Boolean)
-          )
-        );
+        const skills = value
+          .split(",")
+          .map((skill) => skill.trim())
+          .filter(Boolean);
+
+        registrationData.append("skills", JSON.stringify(skills));
       } else if (key === "projects" && typeof value === "string") {
-        registrationData.append(
-          "projects",
-          JSON.stringify(
-            value.trim() ? [{ description: value.trim() }] : []
-          )
-        );
+        const projects = value.trim()
+          ? [{ description: value.trim() }]
+          : [];
+
+        registrationData.append("projects", JSON.stringify(projects));
       } else {
         registrationData.append(key, value);
       }
     }
 
+    // Add Cloudinary URL instead of original image file
     registrationData.append("profileImage", profileImageUrl);
 
-    console.log("4. Calling Jobseeker API");
+    // --------------------------------
+    // CALL JOBSEEKER REGISTRATION API
+    // --------------------------------
+
+    console.log("5. Calling Jobseeker registration API");
 
     const response = await fetch("/api/register/jobseeker", {
       method: "POST",
       body: registrationData,
     });
 
-    console.log("5. API response status:", response.status);
-
     const result = await response.json();
 
-    console.log("6. API response:", result);
+    console.log("6. Jobseeker API response:", result);
 
     return {
       success: response.ok && result.success,
@@ -178,10 +202,11 @@ async function jobSeekerRegisterAction(
 
     return {
       success: false,
-      message: "Something went wrong. Check the browser console.",
+      message: "Something went wrong. Please try again.",
     };
   }
 }
+
 
 
 
@@ -249,11 +274,17 @@ const [
 
     if (!file) return;
 
-    if (!file.type.startsWith("image/")) {
-      alert("Please upload a valid image.");
-      e.target.value = "";
-      return;
-    }
+    const allowedTypes = [
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+];
+
+if (!allowedTypes.includes(file.type)) {
+  alert("Please upload a JPG, PNG or WEBP image.");
+  e.target.value = "";
+  return;
+}
 
     if (file.size > 5 * 1024 * 1024) {
       alert("Image size must be less than 5 MB.");

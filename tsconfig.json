@@ -1,5 +1,6 @@
 {
   "compilerOptions": {
+     "types": ["node"],
     "target": "ES2017",
     "lib": [
       "dom",
@@ -42,4 +43,5 @@
     "out",
     "dist"
   ]
+  
 }

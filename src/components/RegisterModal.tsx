@@ -85,51 +85,69 @@ async function companyRegisterAction(
 // ==========================================
 
 async function jobSeekerRegisterAction(
-  prevState: ActionState,
+  _prevState: any,
   formData: FormData
-): Promise<ActionState> {
+) {
   try {
-    const payload = new FormData();
+    const profileImage = formData.get("profileImage");
 
-    formData.forEach((value, key) => {
+    if (!(profileImage instanceof File) || profileImage.size === 0) {
+      return {
+        success: false,
+        message: "Please select a profile image.",
+      };
+    }
+
+    // Upload profile image to Cloudinary
+    const { uploadToCloudinary } = await import("@/utils/cloudinary");
+
+    const profileImageUrl = await uploadToCloudinary(profileImage);
+
+    if (!profileImageUrl) {
+      return {
+        success: false,
+        message: "Profile image upload failed. Please try again.",
+      };
+    }
+
+    // Prepare registration data
+    const registrationData = new FormData();
+
+    for (const [key, value] of formData.entries()) {
+      if (key === "profileImage") continue;
+
       if (key === "skills" && typeof value === "string") {
-        const skills = value
-          .split(",")
-          .map((skill) => skill.trim())
-          .filter(Boolean);
-
-        payload.append("skills", JSON.stringify(skills));
+        registrationData.append(
+          "skills",
+          JSON.stringify(
+            value.split(",").map((skill) => skill.trim()).filter(Boolean)
+          )
+        );
       } else if (key === "projects" && typeof value === "string") {
-        const projects = value.trim()
-          ? [{ description: value.trim() }]
-          : [];
-
-        payload.append("projects", JSON.stringify(projects));
+        registrationData.append(
+          "projects",
+          JSON.stringify(value.trim() ? [{ description: value.trim() }] : [])
+        );
       } else {
-        payload.append(key, value);
+        registrationData.append(key, value);
       }
-    });
+    }
+
+    registrationData.append("profileImage", profileImageUrl);
 
     const response = await fetch("/api/register/jobseeker", {
       method: "POST",
-      body: payload,
+      body: registrationData,
     });
 
     const result = await response.json();
 
-    if (!response.ok || !result.success) {
-      return {
-        success: false,
-        message: result.message || "Jobseeker registration failed.",
-      };
-    }
-
     return {
-      success: true,
-      message: result.message || "Jobseeker registered successfully!",
+      success: response.ok && result.success,
+      message: result.message || "Registration failed.",
     };
   } catch (error) {
-    console.error("JOBSEEKER REGISTRATION ERROR:", error);
+    console.error("Jobseeker registration error:", error);
 
     return {
       success: false,
@@ -137,6 +155,7 @@ async function jobSeekerRegisterAction(
     };
   }
 }
+
 
 
 

@@ -74,7 +74,13 @@ model Jobseeker {
   skills   Json?
   projects Json?
 
-  resume      String? @db.VarChar(500)
+  // Resume information
+  resume         String? @db.VarChar(500)
+  resumeDriveId  String? @db.VarChar(255)
+  resumeName     String? @db.VarChar(255)
+  resumeMimeType String? @db.VarChar(100)
+  resumeSize     Int?
+  resumeViewLink String? @db.Text
   description String? @db.Text
 
   isActive Boolean  @default(true)

@@ -19,6 +19,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { prisma } from "../../../../lib/prisma";
+import Link from "next/link";
 
 export const dynamic = "force-dynamic";
 
@@ -113,37 +114,37 @@ export default async function CompanyDashboard() {
           </p>
 
           <nav className="space-y-1">
-            <a
-              href="/company/dashboard"
+            <Link
+              href="/client-dashboard/company"
               className="flex items-center gap-3 rounded-xl bg-blue-50 px-4 py-3 text-sm font-semibold text-blue-700"
             >
               <LayoutDashboard size={19} />
               Dashboard
-            </a>
+            </Link>
 
-            <div className="flex items-center justify-between rounded-xl px-4 py-3 text-sm text-slate-400">
-              <span className="flex items-center gap-3">
-                <UserRound size={19} />
-                My Profile
-              </span>
-              <span className="text-[10px]">Soon</span>
-            </div>
+           <Link
+  href="/client-dashboard/company/profile"
+  className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm text-slate-600 transition hover:bg-blue-50 hover:text-blue-700"
+>
+  <UserRound size={19} />
+  My Profile
+</Link>
 
-            <div className="flex items-center justify-between rounded-xl px-4 py-3 text-sm text-slate-400">
-              <span className="flex items-center gap-3">
-                <BriefcaseBusiness size={19} />
-                Projects
-              </span>
-              <span className="text-[10px]">Soon</span>
-            </div>
+<Link
+  href="/client-dashboard/company/projects"
+  className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm text-slate-600 transition hover:bg-blue-50 hover:text-blue-700"
+>
+  <BriefcaseBusiness size={19} />
+  Projects
+</Link>
 
-            <div className="flex items-center justify-between rounded-xl px-4 py-3 text-sm text-slate-400">
-              <span className="flex items-center gap-3">
-                <Settings size={19} />
-                Settings
-              </span>
-              <span className="text-[10px]">Soon</span>
-            </div>
+<Link
+  href="/client-dashboard/company/settings"
+  className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm text-slate-600 transition hover:bg-blue-50 hover:text-blue-700"
+>
+  <Settings size={19} />
+  Settings
+</Link>
           </nav>
         </div>
 

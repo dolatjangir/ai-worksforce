@@ -20,6 +20,7 @@ import {
   FolderKanban,
   Award,
 } from "lucide-react";
+import Link from "next/link";
 
 export const dynamic = "force-dynamic";
 
@@ -127,37 +128,52 @@ export default async function JobseekerDashboard() {
           </p>
 
           <nav className="space-y-1">
-            <a
+            <Link
               href="/client-dashboard/jobseeker"
               className="flex items-center gap-3 rounded-xl bg-blue-50 px-4 py-3 text-sm font-semibold text-blue-700"
             >
               <LayoutDashboard size={19} />
               Dashboard
-            </a>
+            </Link>
 
-            <div className="flex items-center justify-between rounded-xl px-4 py-3 text-sm text-slate-400">
+           <Link href="/client-dashboard/jobseeker/profile">
+ 
+<div className="flex items-center justify-between rounded-xl px-4 py-3 text-sm text-slate-700">
               <span className="flex items-center gap-3">
                 <UserRound size={19} />
                 My Profile
               </span>
-              <span className="text-[10px]">Soon</span>
+             
             </div>
-
-            <div className="flex items-center justify-between rounded-xl px-4 py-3 text-sm text-slate-400">
+            </Link> 
+   <Link href="/client-dashboard/jobseeker/skills-projects">
+            <div className="flex items-center justify-between rounded-xl px-4 py-3 text-sm text-slate-700">
               <span className="flex items-center gap-3">
                 <BriefcaseBusiness size={19} />
-                Projects
+                Skills & Projects
               </span>
-              <span className="text-[10px]">Soon</span>
-            </div>
+         
+            </div>  </Link>
 
+                       <Link href="/client-dashboard/jobseeker/resume">
+ 
+<div className="flex items-center justify-between rounded-xl px-4 py-3 text-sm text-slate-700">
+              <span className="flex items-center gap-3">
+                <UserRound size={19} />
+                Resume
+              </span>
+             
+            </div>
+            </Link> 
+          <Link href="/client-dashboard/jobseeker/settings">
             <div className="flex items-center justify-between rounded-xl px-4 py-3 text-sm text-slate-400">
               <span className="flex items-center gap-3">
                 <Settings size={19} />
                 Settings
               </span>
-              <span className="text-[10px]">Soon</span>
+              
             </div>
+            </Link>
           </nav>
         </div>
 

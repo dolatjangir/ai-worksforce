@@ -69,6 +69,11 @@ export default function DashboardLayoutClient({
       label: "Contact-Us Requirements",
       icon: UsersRound,
     },
+     {
+      path: "/admin-dashboard/registrations",
+      label: "Registrations",
+      icon: BrickWall,
+    },
     {
       path: "/admin-dashboard/subscriber",
       label: "Subscriber",

@@ -651,7 +651,7 @@ Choose How You Want to Work With Us.
 ========================================================= */}
 
 
-<section className="py-16 px-4">
+<section className="py-16 px-4 lg:px-6">
   {/* Section Header */}
   <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
     <div>

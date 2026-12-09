@@ -1,132 +1,144 @@
 
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Search, ArrowRight, SlidersHorizontal, X } from "lucide-react";
+import {
+  Search,
+  ArrowRight,
+  X,
+  GraduationCap,
+  BriefcaseBusiness,
+  Code2,
+  Users,
+  RefreshCw,
+} from "lucide-react";
 
-const developers = [
-  {
-    id: "1",
-    name: "Rahul Sharma",
-    role: "Full Stack Developer",
-    experience: "2 Years",
-    image: "https://i.pravatar.cc/500?img=12",
-    description:
-      "Experienced full stack developer specializing in modern web applications and scalable backend systems.",
-    skills: ["React", "Next.js", "Node.js", "MongoDB"],
-  },
-  {
-    id: "2",
-    name: "Priya Verma",
-    role: "Frontend Developer",
-    experience: "1 Year",
-    image: "https://i.pravatar.cc/500?img=47",
-    description:
-      "Creative frontend developer focused on responsive interfaces and excellent user experiences.",
-    skills: ["HTML", "CSS", "JavaScript", "React"],
-  },
-  {
-    id: "3",
-    name: "Amit Singh",
-    role: "Backend Developer",
-    experience: "3 Years",
-    image: "https://i.pravatar.cc/500?img=13",
-    description:
-      "Backend developer experienced in API development, databases and server-side applications.",
-    skills: ["Node.js", "Express", "MySQL", "MongoDB"],
-  },
-  {
-    id: "4",
-    name: "Neha Gupta",
-    role: "Python Developer",
-    experience: "2 Years",
-    image: "https://i.pravatar.cc/500?img=44",
-    description:
-      "Python developer passionate about automation, data processing and AI-powered applications.",
-    skills: ["Python", "Django", "FastAPI", "PostgreSQL"],
-  },
-  {
-    id: "5",
-    name: "Vikas Kumar",
-    role: "Full Stack Developer",
-    experience: "4 Years",
-    image: "https://i.pravatar.cc/500?img=14",
-    description:
-      "Full stack engineer building scalable web platforms with modern frontend and backend technologies.",
-    skills: ["React", "Node.js", "TypeScript", "AWS"],
-  },
-  {
-    id: "6",
-    name: "Anjali Mehta",
-    role: "UI/UX Developer",
-    experience: "1 Year",
-    image: "https://i.pravatar.cc/500?img=49",
-    description:
-      "UI/UX designer and frontend developer creating clean and user-friendly digital experiences.",
-    skills: ["Figma", "HTML", "CSS", "Tailwind CSS"],
-  },
-  {
-    id: "7",
-    name: "Rohit Jain",
-    role: "AI/ML Developer",
-    experience: "3 Years",
-    image: "https://i.pravatar.cc/500?img=15",
-    description:
-      "AI and machine learning developer working on intelligent automation and predictive solutions.",
-    skills: ["Python", "TensorFlow", "Machine Learning", "OpenAI"],
-  },
-  {
-    id: "8",
-    name: "Sneha Sharma",
-    role: "Frontend Developer",
-    experience: "2 Years",
-    image: "https://i.pravatar.cc/500?img=45",
-    description:
-      "Frontend developer specializing in interactive web applications and responsive UI development.",
-    skills: ["React", "Next.js", "JavaScript", "Tailwind CSS"],
-  },
-];
+type Developer = {
+  id: string;
+  name: string;
+  image: string | null;
+  qualification: string;
+  knowledgeLevel: string;
+  skills: string[];
+  description: string;
+  joinedAt: string;
+};
 
 export default function DevelopersPage() {
+  // States
+  const [developers, setDevelopers] = useState<Developer[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
   const [search, setSearch] = useState("");
-  const [selectedRole, setSelectedRole] = useState("All Roles");
-  const [selectedExperience, setSelectedExperience] = useState("All Experience");
-  const [selectedSkill, setSelectedSkill] = useState("All Skills");
+  const [selectedQualification, setSelectedQualification] =
+    useState("All Qualifications");
 
-  const roles = useMemo(
-    () => [...new Set(developers.map((d) => d.role))],
-    []
+  const [selectedLevel, setSelectedLevel] =
+    useState("All Levels");
+
+  const [selectedSkill, setSelectedSkill] =
+    useState("All Skills");
+
+  // Fetch jobseekers from database
+  const fetchDevelopers = async () => {
+    try {
+      setLoading(true);
+      setError("");
+
+      const response = await fetch("/api/developers", {
+        cache: "no-store",
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to fetch jobseekers.");
+      }
+
+      const result = await response.json();
+
+      if (!result.success) {
+        throw new Error(
+          result.message || "Unable to load jobseekers."
+        );
+      }
+
+      setDevelopers(result.data || []);
+    } catch (err) {
+      console.error("Developer Fetch Error:", err);
+
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Something went wrong."
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchDevelopers();
+  }, []);
+
+  // Dynamic qualifications
+  const qualifications = useMemo(
+    () =>
+      [
+        ...new Set(
+          developers
+            .map((d) => d.qualification)
+            .filter(Boolean)
+        ),
+      ].sort(),
+    [developers]
   );
 
-  const experiences = useMemo(
-    () => [...new Set(developers.map((d) => d.experience))],
-    []
+  // Dynamic knowledge levels
+  const levels = useMemo(
+    () =>
+      [
+        ...new Set(
+          developers
+            .map((d) => d.knowledgeLevel)
+            .filter(Boolean)
+        ),
+      ].sort(),
+    [developers]
   );
 
+  // Dynamic skills
   const skills = useMemo(
-    () => [...new Set(developers.flatMap((d) => d.skills))].sort(),
-    []
+    () =>
+      [
+        ...new Set(
+          developers.flatMap((d) => d.skills)
+        ),
+      ].sort(),
+    [developers]
   );
 
+  // Search and filtering
   const filteredDevelopers = useMemo(() => {
-    return developers.filter((developer) => {
-      const query = search.toLowerCase();
+    const query = search.toLowerCase().trim();
 
+    return developers.filter((developer) => {
       const matchesSearch =
         developer.name.toLowerCase().includes(query) ||
-        developer.role.toLowerCase().includes(query) ||
+        developer.qualification.toLowerCase().includes(query) ||
+        developer.knowledgeLevel.toLowerCase().includes(query) ||
+        developer.description.toLowerCase().includes(query) ||
         developer.skills.some((skill) =>
           skill.toLowerCase().includes(query)
         );
 
-      const matchesRole =
-        selectedRole === "All Roles" ||
-        developer.role === selectedRole;
+      const matchesQualification =
+        selectedQualification === "All Qualifications" ||
+        developer.qualification === selectedQualification;
 
-      const matchesExperience =
-        selectedExperience === "All Experience" ||
-        developer.experience === selectedExperience;
+      const matchesLevel =
+        selectedLevel === "All Levels" ||
+        developer.knowledgeLevel === selectedLevel;
 
       const matchesSkill =
         selectedSkill === "All Skills" ||
@@ -134,46 +146,129 @@ export default function DevelopersPage() {
 
       return (
         matchesSearch &&
-        matchesRole &&
-        matchesExperience &&
+        matchesQualification &&
+        matchesLevel &&
         matchesSkill
       );
     });
-  }, [search, selectedRole, selectedExperience, selectedSkill]);
+  }, [
+    developers,
+    search,
+    selectedQualification,
+    selectedLevel,
+    selectedSkill,
+  ]);
 
+  // Clear filters
   const clearFilters = () => {
     setSearch("");
-    setSelectedRole("All Roles");
-    setSelectedExperience("All Experience");
+    setSelectedQualification("All Qualifications");
+    setSelectedLevel("All Levels");
     setSelectedSkill("All Skills");
   };
+
+  const hasActiveFilters =
+    search !== "" ||
+    selectedQualification !== "All Qualifications" ||
+    selectedLevel !== "All Levels" ||
+    selectedSkill !== "All Skills";
 
   return (
     <main className="min-h-screen bg-[#f7faff]">
 
-      {/* HERO */}
-      <section className="bg-[#071744] px-5 py-20 text-center">
+      {/* HERO SECTION */}
+      <section className="bg-[#071744] px-5 py-16 text-center md:py-20">
+
         <p className="font-bold uppercase tracking-widest text-blue-400">
           Our Talent Network
         </p>
 
         <h1 className="mt-4 text-3xl font-extrabold text-white md:text-5xl">
-          Explore Our Developers
+          Explore Our Jobseekers
         </h1>
 
-        <p className="mx-auto mt-4 max-w-2xl text-slate-300">
-          Find skilled developers with the right experience,
-          technical expertise and skills for your next project.
+        <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-slate-300 md:text-base">
+          Discover talented professionals, explore their
+          qualifications and technical skills, and connect
+          with the right candidates for your organization.
         </p>
+
       </section>
 
-      {/* DIRECTORY */}
-      <section className="mx-auto max-w-7xl px-5 py-12">
+      {/* MAIN DIRECTORY */}
+      <section className="mx-auto max-w-[1600px] px-5 py-12 lg:px-8">
 
-        {/* SEARCH */}
-        <div className="mb-7 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        {/* STATISTICS */}
+        <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
 
+          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div className="flex items-center gap-3">
+
+              <div className="rounded-lg bg-blue-50 p-3 text-[#0876ed]">
+                <Users size={22} />
+              </div>
+
+              <div>
+                <p className="text-sm text-slate-500">
+                  Total Jobseekers
+                </p>
+
+                <h3 className="text-2xl font-extrabold text-[#071744]">
+                  {loading ? "..." : developers.length}
+                </h3>
+              </div>
+
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div className="flex items-center gap-3">
+
+              <div className="rounded-lg bg-blue-50 p-3 text-[#0876ed]">
+                <GraduationCap size={22} />
+              </div>
+
+              <div>
+                <p className="text-sm text-slate-500">
+                  Qualifications
+                </p>
+
+                <h3 className="text-2xl font-extrabold text-[#071744]">
+                  {loading ? "..." : qualifications.length}
+                </h3>
+              </div>
+
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div className="flex items-center gap-3">
+
+              <div className="rounded-lg bg-blue-50 p-3 text-[#0876ed]">
+                <Code2 size={22} />
+              </div>
+
+              <div>
+                <p className="text-sm text-slate-500">
+                  Technical Skills
+                </p>
+
+                <h3 className="text-2xl font-extrabold text-[#071744]">
+                  {loading ? "..." : skills.length}
+                </h3>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+
+        {/* SEARCH AND FILTERS */}
+        <div className="mb-8 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+
+          {/* SEARCH */}
           <div className="relative">
+
             <Search
               className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
               size={20}
@@ -183,154 +278,305 @@ export default function DevelopersPage() {
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search developer by name, role or skill..."
-              className="w-full rounded-xl border border-slate-200 py-3 pl-12 pr-4 outline-none focus:border-[#0876ed]"
+              placeholder="Search by name, qualification, knowledge level or skill..."
+              className="w-full rounded-xl border border-slate-200 py-3 pl-12 pr-4 text-sm outline-none transition focus:border-[#0876ed] focus:ring-2 focus:ring-blue-100"
             />
+
           </div>
 
           {/* FILTERS */}
           <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
 
+            {/* QUALIFICATION */}
             <select
-              value={selectedRole}
-              onChange={(e) => setSelectedRole(e.target.value)}
+              value={selectedQualification}
+              onChange={(e) =>
+                setSelectedQualification(e.target.value)
+              }
               className="rounded-xl border border-slate-200 bg-white p-3 text-sm outline-none focus:border-[#0876ed]"
             >
-              <option>All Roles</option>
-              {roles.map((role) => (
-                <option key={role} value={role}>{role}</option>
+              <option>All Qualifications</option>
+
+              {qualifications.map((qualification) => (
+                <option
+                  key={qualification}
+                  value={qualification}
+                >
+                  {qualification}
+                </option>
               ))}
             </select>
 
+            {/* KNOWLEDGE LEVEL */}
             <select
-              value={selectedExperience}
-              onChange={(e) => setSelectedExperience(e.target.value)}
+              value={selectedLevel}
+              onChange={(e) =>
+                setSelectedLevel(e.target.value)
+              }
               className="rounded-xl border border-slate-200 bg-white p-3 text-sm outline-none focus:border-[#0876ed]"
             >
-              <option>All Experience</option>
-              {experiences.map((exp) => (
-                <option key={exp} value={exp}>{exp}</option>
+              <option>All Levels</option>
+
+              {levels.map((level) => (
+                <option key={level} value={level}>
+                  {level}
+                </option>
               ))}
             </select>
 
+            {/* SKILLS */}
             <select
               value={selectedSkill}
-              onChange={(e) => setSelectedSkill(e.target.value)}
+              onChange={(e) =>
+                setSelectedSkill(e.target.value)
+              }
               className="rounded-xl border border-slate-200 bg-white p-3 text-sm outline-none focus:border-[#0876ed]"
             >
               <option>All Skills</option>
+
               {skills.map((skill) => (
-                <option key={skill} value={skill}>{skill}</option>
+                <option key={skill} value={skill}>
+                  {skill}
+                </option>
               ))}
             </select>
 
           </div>
 
+          {/* RESULTS AND CLEAR */}
           <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
 
             <p className="text-sm text-slate-500">
               <span className="font-bold text-[#071744]">
-                {filteredDevelopers.length}
+                {loading ? "..." : filteredDevelopers.length}
               </span>{" "}
-              Developers Found
+              Jobseekers Found
             </p>
 
-            <button
-              onClick={clearFilters}
-              className="flex items-center gap-2 text-sm font-bold text-[#0876ed] hover:text-blue-800"
-            >
-              <X size={16} />
-              Clear All Filters
-            </button>
+            <div className="flex items-center gap-4">
+
+              {hasActiveFilters && (
+                <button
+                  type="button"
+                  onClick={clearFilters}
+                  className="flex items-center gap-2 text-sm font-bold text-[#0876ed] hover:text-blue-800"
+                >
+                  <X size={16} />
+                  Clear Filters
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={fetchDevelopers}
+                disabled={loading}
+                className="flex items-center gap-2 text-sm font-bold text-slate-600 hover:text-[#0876ed] disabled:opacity-50"
+              >
+                <RefreshCw
+                  size={16}
+                  className={loading ? "animate-spin" : ""}
+                />
+                Refresh
+              </button>
+
+            </div>
 
           </div>
+
         </div>
 
-        {/* DEVELOPER CARDS */}
-        {filteredDevelopers.length > 0 ? (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        {/* LOADING STATE */}
+        {loading && (
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
 
-            {filteredDevelopers.map((developer) => (
-              <Link
-                key={developer.id}
-                href={`/developers/${developer.id}`}
-                className="group overflow-hidden rounded-xl border border-slate-200 bg-white transition duration-300 hover:-translate-y-1 hover:border-[#0876ed] hover:shadow-xl"
+            {Array.from({ length: 5 }).map((_, index) => (
+              <div
+                key={index}
+                className="animate-pulse overflow-hidden rounded-xl border border-slate-200 bg-white"
               >
-                <div className="relative h-60 overflow-hidden bg-[#edf5ff]">
+                <div className="h-40 bg-slate-200" />
 
-                  <img
-                    src={developer.image}
-                    alt={developer.name}
-                    className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                  />
-
-                  <span className="absolute bottom-3 left-3 rounded-full bg-white px-3 py-1 text-xs font-bold text-[#0876ed] shadow">
-                    {developer.experience} Experience
-                  </span>
+                <div className="space-y-3 p-4">
+                  <div className="h-5 w-3/4 rounded bg-slate-200" />
+                  <div className="h-4 w-1/2 rounded bg-slate-200" />
+                  <div className="h-4 w-full rounded bg-slate-200" />
+                  <div className="h-8 w-full rounded bg-slate-200" />
                 </div>
 
-                <div className="p-4">
-
-                  <h3 className="text-lg font-extrabold text-[#071744]">
-                    {developer.name}
-                  </h3>
-
-                  <p className="mt-1 text-sm font-bold text-[#0876ed]">
-                    {developer.role}
-                  </p>
-
-                  <p className="mt-3 line-clamp-2 text-sm leading-6 text-slate-500">
-                    {developer.description}
-                  </p>
-
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    {developer.skills.slice(0, 3).map((skill) => (
-                      <span
-                        key={skill}
-                        className="rounded-md bg-[#edf6ff] px-2 py-1 text-xs font-semibold text-[#0876ed]"
-                      >
-                        {skill}
-                      </span>
-                    ))}
-                  </div>
-
-                  <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-3">
-                    <span className="text-sm font-bold text-[#071744]">
-                      View Full Profile
-                    </span>
-                    <ArrowRight
-                      size={17}
-                      className="text-[#0876ed] transition group-hover:translate-x-1"
-                    />
-                  </div>
-
-                </div>
-              </Link>
+              </div>
             ))}
 
           </div>
-        ) : (
-          <div className="rounded-2xl border border-slate-200 bg-white py-20 text-center">
-            <Search className="mx-auto text-slate-400" size={40} />
+        )}
 
-            <h3 className="mt-4 text-xl font-bold text-[#071744]">
-              No Developers Found
+        {/* ERROR STATE */}
+        {!loading && error && (
+          <div className="rounded-2xl border border-red-200 bg-white py-16 text-center">
+
+            <h3 className="text-xl font-bold text-red-600">
+              Unable to Load Jobseekers
             </h3>
 
             <p className="mt-2 text-sm text-slate-500">
-              Try changing your search or filters.
+              {error}
             </p>
 
             <button
-              onClick={clearFilters}
-              className="mt-5 rounded-lg bg-[#0876ed] px-5 py-3 font-bold text-white"
+              type="button"
+              onClick={fetchDevelopers}
+              className="mt-5 rounded-lg bg-[#0876ed] px-5 py-3 font-bold text-white hover:bg-blue-700"
             >
-              Reset Filters
+              Try Again
             </button>
+
           </div>
         )}
 
+        {/* JOBSEEKER CARDS */}
+        {!loading && !error && filteredDevelopers.length > 0 && (
+
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+
+            {filteredDevelopers.map((developer) => (
+
+              <Link
+                key={developer.id}
+                href={`/developers/${developer.id}`}
+                className="group overflow-hidden rounded-xl border border-slate-200 bg-white transition-all duration-300 hover:-translate-y-1 hover:border-[#0876ed] hover:shadow-xl"
+              >
+
+                {/* PROFILE IMAGE */}
+                <div className="h-40 overflow-hidden bg-[#edf5ff]">
+
+                  {developer.image ? (
+                    <img
+                      src={developer.image}
+                      alt={developer.name}
+                      loading="lazy"
+                      className="h-full w-full object-cover object-center transition duration-500 group-hover:scale-105"
+                    />
+                  ) : (
+                    <div className="flex h-full items-center justify-center bg-gradient-to-br from-blue-50 to-blue-100 text-4xl font-extrabold text-[#0876ed]">
+                      {developer.name.charAt(0).toUpperCase()}
+                    </div>
+                  )}
+
+                </div>
+
+                {/* DETAILS */}
+                <div className="p-4">
+
+                  <h3 className="truncate text-base font-extrabold text-[#071744]">
+                    {developer.name}
+                  </h3>
+
+                  <p className="mt-2 flex items-center gap-1.5 text-xs font-semibold text-[#0876ed]">
+                    <GraduationCap size={15} />
+                    <span className="truncate">
+                      {developer.qualification}
+                    </span>
+                  </p>
+
+                  {/* KNOWLEDGE LEVEL */}
+                  <div className="mt-3 flex items-center gap-2 text-xs text-slate-500">
+
+                    <BriefcaseBusiness size={14} />
+
+                    <span className="font-semibold text-slate-700">
+                      {developer.knowledgeLevel}
+                    </span>
+
+                  </div>
+
+                  {/* DESCRIPTION */}
+                  <p className="mt-3 line-clamp-2 min-h-10 text-xs leading-5 text-slate-500">
+                    {developer.description || "No profile description available."}
+                  </p>
+
+                  {/* SKILLS */}
+                  <div className="mt-4 flex min-h-12 flex-wrap content-start gap-1.5">
+
+                    {developer.skills.slice(0, 3).map((skill) => (
+
+                      <span
+                        key={skill}
+                        className="rounded-md bg-[#edf6ff] px-2 py-1 text-[10px] font-semibold text-[#0876ed]"
+                      >
+                        {skill}
+                      </span>
+
+                    ))}
+
+                    {developer.skills.length > 3 && (
+                      <span className="rounded-md bg-slate-100 px-2 py-1 text-[10px] font-semibold text-slate-500">
+                        +{developer.skills.length - 3}
+                      </span>
+                    )}
+
+                  </div>
+
+                  {/* PROFILE LINK */}
+                  <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
+
+                    <span className="text-xs font-bold text-[#071744]">
+                      View Full Profile
+                    </span>
+
+                    <ArrowRight
+                      size={16}
+                      className="text-[#0876ed] transition group-hover:translate-x-1"
+                    />
+
+                  </div>
+
+                </div>
+
+              </Link>
+
+            ))}
+
+          </div>
+
+        )}
+
+        {/* EMPTY STATE */}
+        {!loading && !error && filteredDevelopers.length === 0 && (
+
+          <div className="rounded-2xl border border-slate-200 bg-white py-20 text-center">
+
+            <Search
+              className="mx-auto text-slate-400"
+              size={42}
+            />
+
+            <h3 className="mt-4 text-xl font-bold text-[#071744]">
+              {developers.length === 0
+                ? "No Jobseekers Registered Yet"
+                : "No Jobseekers Found"}
+            </h3>
+
+            <p className="mt-2 text-sm text-slate-500">
+              {developers.length === 0
+                ? "Registered active jobseekers will appear here."
+                : "Try changing your search or filters."}
+            </p>
+
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={clearFilters}
+                className="mt-5 rounded-lg bg-[#0876ed] px-5 py-3 font-bold text-white hover:bg-blue-700"
+              >
+                Reset Filters
+              </button>
+            )}
+
+          </div>
+
+        )}
+
       </section>
+
     </main>
   );
 }

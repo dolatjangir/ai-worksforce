@@ -160,6 +160,40 @@ const [selectedDeveloper, setSelectedDeveloper] = useState<any>(null);
     email: "neha@example.com",
     portfolio: "https://example.com",
   },
+    {
+    id: 5,
+    name: "Rahul Sharma",
+    role: "Full Stack Developer",
+    image: "https://i.pravatar.cc/500?img=12",
+    experience: "4+ Years",
+    age: "26 Years",
+    location: "Jaipur, India",
+    description:
+      "Passionate full-stack developer building scalable web applications and modern digital products.",
+    skills: ["Next.js", "React", "Node.js", "MongoDB", "TypeScript"],
+    specialization: "Web Application Development",
+    education: "B.Tech Computer Science",
+    projects: "25+ Projects",
+    email: "rahul@example.com",
+    portfolio: "https://example.com",
+  },
+    {
+    id: 6,
+    name: "Amit Kumar",
+    role: "Frontend Developer",
+    image: "https://i.pravatar.cc/500?img=11",
+    experience: "2+ Years",
+    age: "24 Years",
+    location: "India",
+    description:
+      "Creative frontend developer focused on responsive interfaces and user-friendly experiences.",
+    skills: ["React", "Next.js", "Tailwind CSS", "JavaScript", "UI/UX"],
+    specialization: "Frontend Development",
+    education: "BCA",
+    projects: "15+ Projects",
+    email: "amit@example.com",
+    portfolio: "https://example.com",
+  },
 ];
 
   const process = [

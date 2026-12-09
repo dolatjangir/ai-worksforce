@@ -21,12 +21,11 @@ export default function LayoutWrapper({ children }: { children: React.ReactNode 
     "/employee-verify",
    
 "/admin-dashboard",
-"/client-dashboard/jobseeker",
-"/client-dashboard/company",
+
   
   "/blogs","/blogs/new","/blog/[slug]"];
   const hideLayout = hideRoutes.includes(pathname) ||
-  pathname.startsWith("/admin-dashboard/");
+  pathname.startsWith("/admin-dashboard/") || pathname.startsWith("/client-dashboard/");
 
   return (
     <>

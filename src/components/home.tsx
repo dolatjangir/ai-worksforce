@@ -693,7 +693,7 @@ Choose How You Want to Work With Us.
     </Link>
   </div>
 
-  <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+  <div className="grid gap-5 sm:grid-cols-4 lg:grid-cols-6">
 
     {developers.slice(0, 4).map((developer) => (
       <button

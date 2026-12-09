@@ -162,38 +162,22 @@ const [selectedDeveloper, setSelectedDeveloper] = useState<any>(null);
   },
     {
     id: 5,
-    name: "Rahul Sharma",
-    role: "Full Stack Developer",
-    image: "https://i.pravatar.cc/500?img=12",
-    experience: "4+ Years",
-    age: "26 Years",
-    location: "Jaipur, India",
-    description:
-      "Passionate full-stack developer building scalable web applications and modern digital products.",
-    skills: ["Next.js", "React", "Node.js", "MongoDB", "TypeScript"],
-    specialization: "Web Application Development",
-    education: "B.Tech Computer Science",
-    projects: "25+ Projects",
-    email: "rahul@example.com",
-    portfolio: "https://example.com",
-  },
-    {
-    id: 6,
-    name: "Amit Kumar",
-    role: "Frontend Developer",
+    name: "Nihal Singh",
+    role: "Python Developer",
     image: "https://i.pravatar.cc/500?img=11",
-    experience: "2+ Years",
-    age: "24 Years",
+    experience: "1+ Years",
+    age: "25 Years",
     location: "India",
     description:
-      "Creative frontend developer focused on responsive interfaces and user-friendly experiences.",
-    skills: ["React", "Next.js", "Tailwind CSS", "JavaScript", "UI/UX"],
-    specialization: "Frontend Development",
-    education: "BCA",
-    projects: "15+ Projects",
-    email: "amit@example.com",
+      "Python developer experienced in backend systems, automation and data-driven applications.",
+    skills: ["Python", "Django", "FastAPI", "SQL", "Automation"],
+    specialization: "Backend & Automation",
+    education: "B.Tech IT",
+    projects: "20+ Projects",
+    email: "nihal@example.com",
     portfolio: "https://example.com",
   },
+
 ];
 
   const process = [
@@ -668,7 +652,7 @@ Choose How You Want to Work With Us.
 
 
 <section className="py-16">
-
+  {/* Section Header */}
   <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
     <div>
       <span className="text-sm font-bold uppercase tracking-wider text-[#0876ed]">
@@ -693,28 +677,29 @@ Choose How You Want to Work With Us.
     </Link>
   </div>
 
-  <div className="grid gap-5 sm:grid-cols-4 lg:grid-cols-6">
+  {/* Developer Grid */}
+  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
 
-    {developers.slice(0, 4).map((developer) => (
+    {developers.slice(0, 5).map((developer) => (
       <button
         key={developer.id}
+        type="button"
         onClick={() => setSelectedDeveloper(developer)}
-        className="group overflow-hidden rounded-xl border border-slate-200 bg-white text-left transition duration-300 hover:-translate-y-1 hover:border-[#0876ed] hover:shadow-xl"
+        className="group overflow-hidden rounded-xl border border-slate-200 bg-white text-left transition-all duration-300 hover:-translate-y-1 hover:border-[#0876ed] hover:shadow-lg"
       >
-        <div className="relative h-60 overflow-hidden bg-[#edf5ff]">
+        {/* Profile Image */}
+        <div className="h-40 overflow-hidden bg-[#edf5ff]">
           <img
             src={developer.image}
             alt={developer.name}
-            className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+            className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
           />
-
-          <span className="absolute bottom-3 left-3 rounded-full bg-white px-3 py-1 text-xs font-bold text-[#0876ed] shadow">
-            {developer.experience} Experience
-          </span>
         </div>
 
+        {/* Developer Details */}
         <div className="p-4">
-          <h3 className="text-lg font-extrabold text-[#071744]">
+
+          <h3 className="truncate text-base font-extrabold text-[#071744]">
             {developer.name}
           </h3>
 
@@ -722,38 +707,48 @@ Choose How You Want to Work With Us.
             {developer.role}
           </p>
 
-          <p className="mt-3 line-clamp-2 text-sm leading-6 text-slate-500">
+          <div className="mt-3 flex items-center gap-2 text-xs text-slate-500">
+            <span className="font-semibold text-slate-700">
+              {developer.experience}
+            </span>
+            <span>Experience</span>
+          </div>
+
+          <p className="mt-3 line-clamp-2 min-h-10 text-xs leading-5 text-slate-500">
             {developer.description}
           </p>
 
-          <div className="mt-4 flex flex-wrap gap-2">
+          {/* Skills */}
+          <div className="mt-4 flex min-h-12 flex-wrap content-start gap-1.5">
             {developer.skills.slice(0, 3).map((skill) => (
               <span
                 key={skill}
-                className="rounded-md bg-[#edf6ff] px-2 py-1 text-xs font-semibold text-[#0876ed]"
+                className="rounded-md bg-[#edf6ff] px-2 py-1 text-[10px] font-semibold text-[#0876ed]"
               >
                 {skill}
               </span>
             ))}
           </div>
 
-          <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-3">
-            <span className="text-sm font-bold text-[#071744]">
-              View Full Profile
+          {/* Profile Link */}
+          <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
+            <span className="text-xs font-bold text-[#071744]">
+              View Profile
             </span>
 
             <ArrowRight
-              size={17}
-              className="text-[#0876ed] transition group-hover:translate-x-1"
+              size={16}
+              className="text-[#0876ed] transition-transform group-hover:translate-x-1"
             />
           </div>
+
         </div>
       </button>
     ))}
 
   </div>
-
 </section>
+
 
 {/* =========================================================
     DEVELOPER PROFILE POPUP

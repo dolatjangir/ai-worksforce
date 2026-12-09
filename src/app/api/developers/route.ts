@@ -2,7 +2,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "../../../../lib/prisma";
 
-
 export const dynamic = "force-dynamic";
 
 export async function GET() {
@@ -33,11 +32,14 @@ export async function GET() {
       image: jobseeker.profileImage,
       qualification: jobseeker.qualification,
       knowledgeLevel: jobseeker.knowledgeLevel,
+
       skills: Array.isArray(jobseeker.skills)
         ? jobseeker.skills.filter(
-            (skill): skill is string => typeof skill === "string"
+            (skill): skill is string =>
+              typeof skill === "string"
           )
         : [],
+
       description: jobseeker.description || "",
       joinedAt: jobseeker.createdAt,
     }));
@@ -47,13 +49,20 @@ export async function GET() {
       data: developers,
       total: developers.length,
     });
+
   } catch (error) {
-    console.error("Developers API Error:", error);
+    console.error("DEVELOPERS API ERROR:", error);
 
     return NextResponse.json(
       {
         success: false,
         message: "Failed to fetch jobseekers",
+        error:
+          process.env.NODE_ENV === "development"
+            ? error instanceof Error
+              ? error.message
+              : String(error)
+            : undefined,
       },
       { status: 500 }
     );

@@ -716,67 +716,7 @@ const featureSlides = [
                   </p>
                 </div>
               </div>
-
-              {/* COMPANY DETAILS */}
-              <div className="grid gap-4 sm:grid-cols-2">
-
-                <div>
-                  <label className={labelClass}>
-                    Company Name *
-                  </label>
-
-                  <input
-                    required
-                    name="companyName"
-                    placeholder="Enter company name"
-                    className={inputClass}
-                  />
-                </div>
-
-                <div>
-                  <label className={labelClass}>
-                    Contact Person *
-                  </label>
-
-                  <input
-                    required
-                    name="contactPerson"
-                    placeholder="Enter contact person name"
-                    className={inputClass}
-                  />
-                </div>
-
-                <div>
-                  <label className={labelClass}>
-                    Business Email *
-                  </label>
-
-                  <input
-                    required
-                    type="email"
-                    name="email"
-                    placeholder="company@example.com"
-                    className={inputClass}
-                  />
-                </div>
-
-                <div>
-                  <label className={labelClass}>
-                    Phone Number *
-                  </label>
-
-                  <input
-                    required
-                    type="tel"
-                    name="phone"
-                    placeholder="+91 00000 00000"
-                    className={inputClass}
-                  />
-                </div>
-
-              </div>
-
-              {/* PROJECT DETAILS */}
+ {/* PROJECT DETAILS */}
               <div className="border-t border-slate-100 pt-5">
 
                 <div className="mb-4 flex items-center gap-2">
@@ -792,7 +732,7 @@ const featureSlides = [
 
                 <div className="space-y-4">
 
-                  <div>
+                  {/* <div>
                     <label className={labelClass}>
                       Project Title *
                     </label>
@@ -803,11 +743,11 @@ const featureSlides = [
                       placeholder="e.g. AI-powered CRM Development"
                       className={inputClass}
                     />
-                  </div>
+                  </div> */}
 
                   <div>
                     <label className={labelClass}>
-                      Project Description *
+                      Project Details *
                     </label>
 
                     <textarea
@@ -839,6 +779,66 @@ const featureSlides = [
 
                 </div>
               </div>
+              {/* COMPANY DETAILS */}
+              <div className="grid gap-4 sm:grid-cols-2">
+
+                <div>
+                  <label className={labelClass}>
+                    Company Name *
+                  </label>
+
+                  <input
+                    required
+                    name="companyName"
+                    placeholder="Enter company name"
+                    className={inputClass}
+                  />
+                </div>
+
+                {/* <div>
+                  <label className={labelClass}>
+                    Contact Person *
+                  </label>
+
+                  <input
+                    required
+                    name="contactPerson"
+                    placeholder="Enter contact person name"
+                    className={inputClass}
+                  />
+                </div> */}
+
+                <div>
+                  <label className={labelClass}>
+                    Business Email *
+                  </label>
+
+                  <input
+                    required
+                    type="email"
+                    name="email"
+                    placeholder="company@example.com"
+                    className={inputClass}
+                  />
+                </div>
+
+                <div>
+                  <label className={labelClass}>
+                    Phone Number *
+                  </label>
+
+                  <input
+                    required
+                    type="tel"
+                    name="phone"
+                    placeholder="+91 00000 00000"
+                    className={inputClass}
+                  />
+                </div>
+
+              </div>
+
+             
 
               {/* PASSWORD */}
               <div className="border-t border-slate-100 pt-5">

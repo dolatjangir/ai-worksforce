@@ -10,8 +10,9 @@ import {
   GraduationCap,
   BriefcaseBusiness,
   Code2,
-  Users,
   RefreshCw,
+  Filter,
+  ChevronDown,
 } from "lucide-react";
 
 type Developer = {
@@ -40,6 +41,7 @@ export default function DevelopersPage() {
 
   const [selectedSkill, setSelectedSkill] =
     useState("All Skills");
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   // Fetch jobseekers from database
   const fetchDevelopers = async () => {
@@ -165,6 +167,7 @@ export default function DevelopersPage() {
     setSelectedQualification("All Qualifications");
     setSelectedLevel("All Levels");
     setSelectedSkill("All Skills");
+    setFiltersOpen(false);
   };
 
   const hasActiveFilters =
@@ -176,30 +179,28 @@ export default function DevelopersPage() {
   return (
     <main className="min-h-screen bg-[#f7faff]">
 
-      {/* HERO SECTION */}
-      <section className="bg-[#071744] px-5 py-16 text-center md:py-20">
+      {/* COMPACT HERO SECTION */}
+      <section className="flex min-h-[10vh] items-center bg-transparent px-5 py-5">
+        <div className="mx-auto w-full max-w-[1600px] text-center">
+          <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#0876ed]">
+            Our Talent Network
+          </p>
 
-        <p className="font-bold uppercase tracking-widest text-blue-400">
-          Our Talent Network
-        </p>
+          <h1 className="mt-1.5 text-2xl font-extrabold tracking-tight text-[#071744] sm:text-3xl">
+            Explore Our Jobseekers
+          </h1>
 
-        <h1 className="mt-4 text-3xl font-extrabold text-white md:text-5xl">
-          Explore Our Jobseekers
-        </h1>
-
-        <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-slate-300 md:text-base">
-          Discover talented professionals, explore their
-          qualifications and technical skills, and connect
-          with the right candidates for your organization.
-        </p>
-
+          <p className="mx-auto mt-1.5 max-w-2xl text-sm leading-6 text-slate-500">
+            Discover skilled professionals and find the right talent for your projects.
+          </p>
+        </div>
       </section>
 
       {/* MAIN DIRECTORY */}
       <section className="mx-auto max-w-[1600px] px-5 py-12 lg:px-8">
 
         {/* STATISTICS */}
-        <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
+        {/* <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
 
           <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
             <div className="flex items-center gap-3">
@@ -261,91 +262,164 @@ export default function DevelopersPage() {
             </div>
           </div>
 
-        </div>
+        </div> */}
 
         {/* SEARCH AND FILTERS */}
-        <div className="mb-8 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="mb-8 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
 
-          {/* SEARCH */}
-          <div className="relative">
+          <div className="flex flex-col gap-3 md:flex-row md:items-center">
 
-            <Search
-              className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
-              size={20}
-            />
+            {/* MAIN SEARCH */}
+            <div className="relative min-w-0 flex-1">
+              <Search
+                className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+                size={20}
+              />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search by candidate name, qualification or skills..."
+                className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-12 pr-4 text-sm outline-none transition focus:border-[#0876ed] focus:ring-2 focus:ring-blue-100"
+              />
+            </div>
 
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search by name, qualification, knowledge level or skill..."
-              className="w-full rounded-xl border border-slate-200 py-3 pl-12 pr-4 text-sm outline-none transition focus:border-[#0876ed] focus:ring-2 focus:ring-blue-100"
-            />
+            {/* PROFILE / SKILL SEARCH */}
+            <div className="relative w-full md:w-[260px]">
+              <Code2
+                className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+                size={18}
+              />
+              <select
+                value={selectedSkill}
+                onChange={(e) => setSelectedSkill(e.target.value)}
+                aria-label="Filter by profile or skill"
+                className="w-full appearance-none rounded-xl border border-slate-200 bg-white py-3 pl-11 pr-10 text-sm text-slate-700 outline-none transition focus:border-[#0876ed] focus:ring-2 focus:ring-blue-100"
+              >
+                <option value="All Skills">All Profiles / Skills</option>
+                {skills.map((skill) => (
+                  <option key={skill} value={skill}>
+                    {skill}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown
+                className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-slate-400"
+                size={17}
+              />
+            </div>
 
-          </div>
+            {/* ADVANCED FILTERS TOGGLE */}
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setFiltersOpen((current) => !current)}
+                aria-expanded={filtersOpen}
+                aria-label="Open additional filters"
+                className={`flex w-full items-center justify-center gap-2 rounded-xl border px-5 py-3 text-sm font-semibold transition md:w-auto ${
+                  filtersOpen || selectedQualification !== "All Qualifications" || selectedLevel !== "All Levels"
+                    ? "border-[#0876ed] bg-blue-50 text-[#0876ed]"
+                    : "border-slate-200 bg-white text-slate-700 hover:border-blue-300 hover:text-[#0876ed]"
+                }`}
+              >
+                <Filter size={18} />
+                Filters
+                <ChevronDown
+                  size={16}
+                  className={`transition-transform ${filtersOpen ? "rotate-180" : ""}`}
+                />
+                {(selectedQualification !== "All Qualifications" || selectedLevel !== "All Levels") && (
+                  <span className="flex size-5 items-center justify-center rounded-full bg-[#0876ed] text-[10px] font-bold text-white">
+                    {(selectedQualification !== "All Qualifications" ? 1 : 0) +
+                      (selectedLevel !== "All Levels" ? 1 : 0)}
+                  </span>
+                )}
+              </button>
 
-          {/* FILTERS */}
-          <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {filtersOpen && (
+                <div className="absolute right-0 z-30 mt-2 w-full min-w-[280px] rounded-2xl border border-slate-200 bg-white p-4 shadow-xl md:w-[340px]">
+                  <div className="mb-4 flex items-center justify-between">
+                    <div>
+                      <h3 className="text-sm font-bold text-[#071744]">More filters</h3>
+                      <p className="mt-0.5 text-xs text-slate-500">Refine the candidate list</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setFiltersOpen(false)}
+                      aria-label="Close filters"
+                      className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+                    >
+                      <X size={18} />
+                    </button>
+                  </div>
 
-            {/* QUALIFICATION */}
-            <select
-              value={selectedQualification}
-              onChange={(e) =>
-                setSelectedQualification(e.target.value)
-              }
-              className="rounded-xl border border-slate-200 bg-white p-3 text-sm outline-none focus:border-[#0876ed]"
-            >
-              <option>All Qualifications</option>
+                  <div className="space-y-3">
+                    {/* QUALIFICATION FILTER */}
+                    <div>
+                      <label className="mb-1.5 block text-xs font-semibold text-slate-600">
+                        Qualification
+                      </label>
+                      <select
+                        value={selectedQualification}
+                        onChange={(e) => setSelectedQualification(e.target.value)}
+                        className="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm outline-none focus:border-[#0876ed]"
+                      >
+                        <option value="All Qualifications">All Qualifications</option>
+                        {qualifications.map((qualification) => (
+                          <option key={qualification} value={qualification}>
+                            {qualification}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
 
-              {qualifications.map((qualification) => (
-                <option
-                  key={qualification}
-                  value={qualification}
-                >
-                  {qualification}
-                </option>
-              ))}
-            </select>
+                    {/* KNOWLEDGE LEVEL FILTER */}
+                    <div>
+                      <label className="mb-1.5 block text-xs font-semibold text-slate-600">
+                        Knowledge Level
+                      </label>
+                      <select
+                        value={selectedLevel}
+                        onChange={(e) => setSelectedLevel(e.target.value)}
+                        className="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm outline-none focus:border-[#0876ed]"
+                      >
+                        <option value="All Levels">All Levels</option>
+                        {levels.map((level) => (
+                          <option key={level} value={level}>
+                            {level}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
 
-            {/* KNOWLEDGE LEVEL */}
-            <select
-              value={selectedLevel}
-              onChange={(e) =>
-                setSelectedLevel(e.target.value)
-              }
-              className="rounded-xl border border-slate-200 bg-white p-3 text-sm outline-none focus:border-[#0876ed]"
-            >
-              <option>All Levels</option>
-
-              {levels.map((level) => (
-                <option key={level} value={level}>
-                  {level}
-                </option>
-              ))}
-            </select>
-
-            {/* SKILLS */}
-            <select
-              value={selectedSkill}
-              onChange={(e) =>
-                setSelectedSkill(e.target.value)
-              }
-              className="rounded-xl border border-slate-200 bg-white p-3 text-sm outline-none focus:border-[#0876ed]"
-            >
-              <option>All Skills</option>
-
-              {skills.map((skill) => (
-                <option key={skill} value={skill}>
-                  {skill}
-                </option>
-              ))}
-            </select>
+                  <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedQualification("All Qualifications");
+                        setSelectedLevel("All Levels");
+                      }}
+                      className="text-xs font-semibold text-slate-500 hover:text-[#0876ed]"
+                    >
+                      Reset filters
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setFiltersOpen(false)}
+                      className="rounded-lg bg-[#0876ed] px-4 py-2 text-xs font-bold text-white transition hover:bg-blue-700"
+                    >
+                      Apply
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
 
           </div>
 
           {/* RESULTS AND CLEAR */}
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
             <p className="text-sm text-slate-500">
               <span className="font-bold text-[#071744]">
                 {loading ? "..." : filteredDevelopers.length}
@@ -354,7 +428,6 @@ export default function DevelopersPage() {
             </p>
 
             <div className="flex items-center gap-4">
-
               {hasActiveFilters && (
                 <button
                   type="button"
@@ -378,9 +451,7 @@ export default function DevelopersPage() {
                 />
                 Refresh
               </button>
-
             </div>
-
           </div>
 
         </div>

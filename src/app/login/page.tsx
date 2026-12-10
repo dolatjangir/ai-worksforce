@@ -328,7 +328,7 @@ export default function AIWorksForceLogin({
 
   forgotPasswordHref = "/forgot-password",
 
-  administratorHref = "/company/contact",
+  administratorHref = "/register",
 
 }: LoginProps) {
 
@@ -1292,7 +1292,7 @@ const featureSlides = [
 
             >
 
-              Contact your administrator
+             Register
 
             </Link>
 

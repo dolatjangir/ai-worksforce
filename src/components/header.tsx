@@ -813,18 +813,18 @@ function Header() {
             </nav>
 
             <div className="hidden lg:flex items-center gap-3">
-              {/* <Link href="/login">
+              <Link href="/login">
                 <button className="px-4 py-2 text-gray-600 hover:text-violet-700 font-semibold text-sm transition-all duration-200 rounded-xl hover:bg-gray-50">
                   Log in
-                </button></Link> */}
+                </button></Link>
               
 
-  <button
+  {/* <button
     onClick={() => setIsRegisterOpen(true)}
     className="rounded-md border border-[#0876ed] px-5 py-2.5 text-sm font-bold text-[#0876ed] transition hover:bg-blue-50"
   >
-    Register
-  </button>
+    Login
+  </button> */}
               <Link href="/start-a-pilot">
                 <button
                   className="hidden items-center gap-0 desktop-lg:gap-2 rounded-md bg-[#0876ed] px-2.5 py-1.5 desktop-lg:px-5 desktop-lg:py-2.5 text-[11px] font-bold text-white shadow-[0_7px_18px_rgba(8,118,237,.2)] transition hover:bg-[#0668d5] xl:flex"

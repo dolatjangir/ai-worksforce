@@ -1,4 +1,4 @@
-// // src/auth.config.ts
+// src/auth.config.ts
 
 
 import type { NextAuthConfig } from "next-auth";

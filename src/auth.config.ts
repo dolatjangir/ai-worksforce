@@ -12,10 +12,10 @@ function getDashboardPath(role?: AccountRole) {
       return "/admin-dashboard";
 
     case "COMPANY":
-      return "/company/dashboard";
+      return "/client-dashboard/company";
 
     case "JOBSEEKER":
-      return "/jobseeker/dashboard";
+      return "/client-dashboard/jobseeker";
 
     default:
       return "/login";

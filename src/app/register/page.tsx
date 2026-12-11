@@ -40,12 +40,19 @@ const initialState: ActionState = {
 // ==========================================
 
 async function companyRegisterAction(
-  prevState: ActionState,
+  _prevState: ActionState,
   formData: FormData
 ): Promise<ActionState> {
   try {
-    // The fields are hidden from the registration UI, but the API requires them.
-    const registrationData = new FormData(formData);
+    // Copy the submitted fields into a new FormData instance.
+    // The constructor does not accept another FormData object.
+    const registrationData = new FormData();
+
+    for (const [key, value] of formData.entries()) {
+      registrationData.append(key, value);
+    }
+
+    // These fields are hidden from the registration UI, but required by the API.
     registrationData.set("contactPerson", "N/A");
     registrationData.set("projectTitle", "N/A");
 

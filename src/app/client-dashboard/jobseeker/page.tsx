@@ -15,6 +15,7 @@ import {
   CalendarDays,
   FileText,
   CheckCircle2,
+  Building2,
   Clock3,
   Sparkles,
   FolderKanban,
@@ -145,6 +146,12 @@ export default async function JobseekerDashboard() {
               </span>
              
             </div>
+            <Link href="/client-dashboard/jobseeker/companies">
+  <div className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm text-slate-700 transition hover:bg-blue-50 hover:text-blue-700">
+    <Building2 size={19} />
+    Companies
+  </div>
+</Link>
             </Link> 
    <Link href="/client-dashboard/jobseeker/skills-projects">
             <div className="flex items-center justify-between rounded-xl px-4 py-3 text-sm text-slate-700">

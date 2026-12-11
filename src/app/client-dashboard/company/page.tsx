@@ -16,6 +16,7 @@ import {
   FileText,
   CheckCircle2,
   Clock3,
+  Users,
   Sparkles,
 } from "lucide-react";
 import { prisma } from "../../../../lib/prisma";
@@ -137,7 +138,12 @@ export default async function CompanyDashboard() {
   <BriefcaseBusiness size={19} />
   Projects
 </Link>
-
+<Link href="/client-dashboard/company/jobseekers">
+  <div className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm text-slate-700 transition hover:bg-blue-50 hover:text-blue-700">
+    <Users size={19} />
+    Jobseeker Directory
+  </div>
+</Link>
 <Link
   href="/client-dashboard/company/settings"
   className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm text-slate-600 transition hover:bg-blue-50 hover:text-blue-700"

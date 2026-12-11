@@ -44,6 +44,112 @@ function validateFileSignature(
   return false;
 }
 
+
+export async function GET(request: NextRequest) {
+  try {
+    // 1. Authenticate the logged-in user
+    const session = await auth();
+
+    if (!session?.user?.id || session.user.role !== "JOBSEEKER") {
+      return NextResponse.json(
+        { success: false, message: "Unauthorized access." },
+        { status: 401 }
+      );
+    }
+
+    // 2. Fetch only the logged-in jobseeker's resume
+    const jobseeker = await prisma.jobseeker.findUnique({
+      where: { id: session.user.id },
+      select: {
+        resumeDriveId: true,
+        resumeName: true,
+        resumeMimeType: true,
+      },
+    });
+
+    if (
+      !jobseeker?.resumeDriveId ||
+      !jobseeker.resumeName ||
+      !jobseeker.resumeMimeType
+    ) {
+      return NextResponse.json(
+        { success: false, message: "Resume not found." },
+        { status: 404 }
+      );
+    }
+
+    // 3. Determine preview or download
+    const download =
+      request.nextUrl.searchParams.get("download") === "true";
+
+    const mimeType = jobseeker.resumeMimeType;
+    const isPdf = mimeType === "application/pdf";
+
+    const disposition =
+      isPdf && !download ? "inline" : "attachment";
+
+    // 4. Sanitize filename
+    const safeFileName = jobseeker.resumeName
+      .replace(/[\r\n"]/g, "_")
+      .replace(/[^\x20-\x7E]/g, "_");
+
+    const encodedFileName = encodeURIComponent(
+      jobseeker.resumeName.replace(/[\r\n]/g, "_")
+    );
+
+    // 5. Get file from Google Drive
+    const drive = await getGoogleDrive();
+
+    const driveResponse = await drive.files.get(
+      {
+        fileId: jobseeker.resumeDriveId,
+        alt: "media",
+        supportsAllDrives: true,
+      },
+      {
+        responseType: "stream",
+      }
+    );
+
+    const fileStream = driveResponse.data as Readable;
+
+    // 6. Log streaming errors
+    fileStream.on("error", (error) => {
+      console.error("Google Drive resume stream error:", error);
+    });
+
+    // 7. Prepare secure response headers
+    const headers = new Headers({
+      "Content-Type": mimeType,
+      "Content-Disposition":
+        `${disposition}; filename="${safeFileName}"; filename*=UTF-8''${encodedFileName}`,
+      "Cache-Control": "private, no-store, max-age=0",
+      "X-Content-Type-Options": "nosniff",
+    });
+
+    // 8. Stream the resume to the browser
+    return new NextResponse(
+      Readable.toWeb(fileStream) as ReadableStream,
+      {
+        status: 200,
+        headers,
+      }
+    );
+  } catch (error) {
+    console.error("Resume view/download error:", error);
+
+    return NextResponse.json(
+      {
+        success: false,
+        message: "Unable to access resume. Please try again.",
+      },
+      { status: 500 }
+    );
+  }
+}
+
+
+
 export async function POST(request: NextRequest) {
   let uploadedDriveFileId: string | undefined;
 

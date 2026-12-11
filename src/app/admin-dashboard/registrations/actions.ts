@@ -66,15 +66,17 @@ export async function createCompany(
     await verifyAdmin();
 
     const companyName = getText(formData, "companyName");
-    const contactPerson = getText(formData, "contactPerson");
+    // const contactPerson = getText(formData, "contactPerson");
+    const contactPerson = "N/A";
+const projectTitle = "N/A";
     const email = getText(formData, "email").toLowerCase();
     const phone = getText(formData, "phone");
     const password = getText(formData, "password");
-    const projectTitle = getText(formData, "projectTitle");
+    // const projectTitle = getText(formData, "projectTitle");
     const projectDescription = getText(formData, "projectDescription");
     const expertSkillsRequired = getText(formData, "expertSkillsRequired");
 
-    if (!companyName || !contactPerson || !email || !phone) {
+    if (!companyName ||  !email || !phone) {
       return {
         success: false,
         message: "Please fill in all required company fields.",
@@ -144,13 +146,15 @@ export async function updateCompany(
 
     const id = getText(formData, "id");
     const companyName = getText(formData, "companyName");
-    const contactPerson = getText(formData, "contactPerson");
+    // const contactPerson = getText(formData, "contactPerson");
+    const contactPerson = "N/A";
+const projectTitle = "N/A";
     const phone = getText(formData, "phone");
-    const projectTitle = getText(formData, "projectTitle");
+    // const projectTitle = getText(formData, "projectTitle");
     const projectDescription = getText(formData, "projectDescription");
     const expertSkillsRequired = getText(formData, "expertSkillsRequired");
 
-    if (!id || !companyName || !contactPerson || !phone) {
+    if (!id || !companyName  || !phone) {
       return {
         success: false,
         message: "Please fill in all required fields.",

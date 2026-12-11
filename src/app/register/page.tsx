@@ -19,9 +19,15 @@ const labelClass =
 
 
 
+type RegistrationFieldError = {
+  field: string;
+  message: string;
+};
+
 type ActionState = {
   success: boolean;
   message: string;
+  errors?: RegistrationFieldError[];
 };
 
 const initialState: ActionState = {
@@ -38,9 +44,14 @@ async function companyRegisterAction(
   formData: FormData
 ): Promise<ActionState> {
   try {
+    // The fields are hidden from the registration UI, but the API requires them.
+    const registrationData = new FormData(formData);
+    registrationData.set("contactPerson", "N/A");
+    registrationData.set("projectTitle", "N/A");
+
     const response = await fetch("/api/register/company", {
       method: "POST",
-      body: formData,
+      body: registrationData,
     });
 
     const result = await response.json();
@@ -49,6 +60,7 @@ async function companyRegisterAction(
       return {
         success: false,
         message: result.message || "Company registration failed.",
+        errors: Array.isArray(result.errors) ? result.errors : [],
       };
     }
 
@@ -182,6 +194,7 @@ async function jobSeekerRegisterAction(
     return {
       success: response.ok && result.success,
       message: result.message || "Registration failed.",
+      errors: Array.isArray(result.errors) ? result.errors : [],
     };
   } catch (error) {
     console.error("JOBSEEKER REGISTRATION ERROR:", error);
@@ -874,15 +887,36 @@ const featureSlides = [
   {isCompanyPending ? "Submitting..." : "Register as Company"}
 </button>
 {companyState.message && (
-  <p
-    className={
+  <div
+    role={companyState.success ? "status" : "alert"}
+    aria-live="polite"
+    className={`rounded-xl border p-4 ${
       companyState.success
-        ? "text-green-600 text-sm"
-        : "text-red-600 text-sm"
-    }
+        ? "border-green-200 bg-green-50"
+        : "border-red-200 bg-red-50"
+    }`}
   >
-    {companyState.message}
-  </p>
+    <p
+      className={`text-sm font-semibold ${
+        companyState.success ? "text-green-700" : "text-red-700"
+      }`}
+    >
+      {companyState.message}
+    </p>
+
+    {!companyState.success && companyState.errors && companyState.errors.length > 0 && (
+      <ul className="mt-2 list-disc space-y-1 pl-5">
+        {companyState.errors.map((error, index) => (
+          <li
+            key={`${error.field}-${index}`}
+            className="text-sm text-red-600"
+          >
+            <span className="font-semibold">{error.field}:</span> {error.message}
+          </li>
+        ))}
+      </ul>
+    )}
+  </div>
 )}
             </form>
           )}
@@ -1241,15 +1275,36 @@ const featureSlides = [
 </button>
 
 {jobSeekerState.message && (
-  <p
-    className={
+  <div
+    role={jobSeekerState.success ? "status" : "alert"}
+    aria-live="polite"
+    className={`rounded-xl border p-4 ${
       jobSeekerState.success
-        ? "text-green-600 text-sm"
-        : "text-red-600 text-sm"
-    }
+        ? "border-green-200 bg-green-50"
+        : "border-red-200 bg-red-50"
+    }`}
   >
-    {jobSeekerState.message}
-  </p>
+    <p
+      className={`text-sm font-semibold ${
+        jobSeekerState.success ? "text-green-700" : "text-red-700"
+      }`}
+    >
+      {jobSeekerState.message}
+    </p>
+
+    {!jobSeekerState.success && jobSeekerState.errors && jobSeekerState.errors.length > 0 && (
+      <ul className="mt-2 list-disc space-y-1 pl-5">
+        {jobSeekerState.errors.map((error, index) => (
+          <li
+            key={`${error.field}-${index}`}
+            className="text-sm text-red-600"
+          >
+            <span className="font-semibold">{error.field}:</span> {error.message}
+          </li>
+        ))}
+      </ul>
+    )}
+  </div>
 )}
 
             </form>

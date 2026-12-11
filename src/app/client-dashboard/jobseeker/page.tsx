@@ -509,14 +509,15 @@ export default async function JobseekerDashboard() {
                 </div>
               </div>
 
-            {jobseeker.resume ? (
+     
+            </div>
+                   {jobseeker.resume ? (
   <ResumePreview />
 ) : (
   <span className="text-sm text-slate-400">
     Not available
   </span>
 )}
-            </div>
           </section>
 
           {/* Footer */}

@@ -23,6 +23,9 @@ export default async function AdminRegistrationsPage() {
         contactPerson: true,
         email: true,
         phone: true,
+        projectTitle: true,
+        projectDescription: true,
+        expertSkillsRequired: true,
         isActive: true,
         createdAt: true,
       },
@@ -39,6 +42,7 @@ export default async function AdminRegistrationsPage() {
         phone: true,
         qualification: true,
         knowledgeLevel: true,
+        description: true,
         isActive: true,
         createdAt: true,
       },
@@ -50,19 +54,23 @@ export default async function AdminRegistrationsPage() {
 
   const companyData = companies.map((company) => ({
     ...company,
+     projectTitle: company.projectTitle ?? "",
+  projectDescription: company.projectDescription ?? "",
+  expertSkillsRequired: company.expertSkillsRequired ?? "",
     createdAt: company.createdAt.toISOString(),
   }));
 
   const jobseekerData = jobseekers.map((jobseeker) => ({
     ...jobseeker,
+    qualification: jobseeker.qualification ?? "",
+    knowledgeLevel: jobseeker.knowledgeLevel ?? "",
+    description: jobseeker.description ?? "",
     createdAt: jobseeker.createdAt.toISOString(),
   }));
 
   return (
     <div className="min-h-screen bg-gray-50 p-4 md:p-8">
       <div className="mx-auto max-w-7xl space-y-6">
-
-        {/* Page Heading */}
         <div>
           <p className="text-sm font-medium text-blue-600">
             Admin Dashboard / User Management
@@ -73,16 +81,15 @@ export default async function AdminRegistrationsPage() {
           </h1>
 
           <p className="mt-2 text-sm text-gray-500">
-            View and manage all registered companies and jobseekers.
+            Create, view, update, and manage all registered companies
+            and jobseekers.
           </p>
         </div>
 
-        {/* Main Table */}
         <RegistrationsTable
           companies={companyData}
           jobseekers={jobseekerData}
         />
-
       </div>
     </div>
   );

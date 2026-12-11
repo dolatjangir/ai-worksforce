@@ -2,7 +2,7 @@
 import { auth, signOut } from "@/auth";
 import { redirect } from "next/navigation";
 import { prisma } from "../../../../lib/prisma";
-
+import ResumePreview from "./ResumePreview";
 import {
   LayoutDashboard,
   UserRound,
@@ -509,20 +509,13 @@ export default async function JobseekerDashboard() {
                 </div>
               </div>
 
-              {jobseeker.resume ? (
-                <a
-                  href={jobseeker.resume}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700"
-                >
-                  View Resume
-                </a>
-              ) : (
-                <span className="text-sm text-slate-400">
-                  Not available
-                </span>
-              )}
+            {jobseeker.resume ? (
+  <ResumePreview />
+) : (
+  <span className="text-sm text-slate-400">
+    Not available
+  </span>
+)}
             </div>
           </section>
 

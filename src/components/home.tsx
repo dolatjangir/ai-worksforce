@@ -45,7 +45,7 @@ ExternalLink,
 import WorkforceHero from "./Hero/Hero";
 import BusinessApproach from "./BusinessApproach";
 import Link from "next/link";
-
+import ExpertDevelopers from "./home/ExpertDevelopers";
 
 export default function Home() {
   const [mobileMenu, setMobileMenu] = useState(false);
@@ -651,103 +651,7 @@ Choose How You Want to Work With Us.
 ========================================================= */}
 
 
-<section className="py-16 px-4 lg:px-6">
-  {/* Section Header */}
-  <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-    <div>
-      <span className="text-sm font-bold uppercase tracking-wider text-[#0876ed]">
-        Our Talent
-      </span>
-
-      <h2 className="mt-2 text-3xl font-extrabold text-[#071744]">
-        Meet Our Developers
-      </h2>
-
-      <p className="mt-2 text-slate-500">
-        Explore skilled developers ready to work on your projects.
-      </p>
-    </div>
-
-    <Link
-      href="/developers"
-      className="inline-flex items-center gap-2 rounded-lg bg-[#0876ed] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#0668d5]"
-    >
-      View All Developers
-      <ArrowRight size={18} />
-    </Link>
-  </div>
-
-  {/* Developer Grid */}
-  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-
-    {developers.slice(0, 5).map((developer) => (
-      <button
-        key={developer.id}
-        type="button"
-        onClick={() => setSelectedDeveloper(developer)}
-        className="group overflow-hidden rounded-xl border border-slate-200 bg-white text-left transition-all duration-300 hover:-translate-y-1 hover:border-[#0876ed] hover:shadow-lg"
-      >
-        {/* Profile Image */}
-        <div className="h-40 overflow-hidden bg-[#edf5ff]">
-          <img
-            src={developer.image}
-            alt={developer.name}
-            className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
-          />
-        </div>
-
-        {/* Developer Details */}
-        <div className="p-4">
-
-          <h3 className="truncate text-base font-extrabold text-[#071744]">
-            {developer.name}
-          </h3>
-
-          <p className="mt-1 text-sm font-bold text-[#0876ed]">
-            {developer.role}
-          </p>
-
-          <div className="mt-3 flex items-center gap-2 text-xs text-slate-500">
-            <span className="font-semibold text-slate-700">
-              {developer.experience}
-            </span>
-            <span>Experience</span>
-          </div>
-
-          <p className="mt-3 line-clamp-2 min-h-10 text-xs leading-5 text-slate-500">
-            {developer.description}
-          </p>
-
-          {/* Skills */}
-          <div className="mt-4 flex min-h-12 flex-wrap content-start gap-1.5">
-            {developer.skills.slice(0, 3).map((skill) => (
-              <span
-                key={skill}
-                className="rounded-md bg-[#edf6ff] px-2 py-1 text-[10px] font-semibold text-[#0876ed]"
-              >
-                {skill}
-              </span>
-            ))}
-          </div>
-
-          {/* Profile Link */}
-          <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
-            <span className="text-xs font-bold text-[#071744]">
-              View Profile
-            </span>
-
-            <ArrowRight
-              size={16}
-              className="text-[#0876ed] transition-transform group-hover:translate-x-1"
-            />
-          </div>
-
-        </div>
-      </button>
-    ))}
-
-  </div>
-</section>
+<ExpertDevelopers />
 
 
 {/* =========================================================

@@ -45,11 +45,26 @@ ExternalLink,
 import WorkforceHero from "./Hero/Hero";
 import BusinessApproach from "./BusinessApproach";
 import Link from "next/link";
-import ExpertDevelopers from "./home/ExpertDevelopers";
+import ExpertDevelopersClient from "./home/ExpertDevelopersClient";
 
-export default function Home() {
+
+type Developer = {
+  id: string;
+  name: string;
+  image: string;
+  role: string;
+  knowledgeLevel: string;
+  description: string;
+  skills: string[];
+};
+
+export default function Home({
+  developers,
+}: {
+  developers: Developer[];
+}) {
   const [mobileMenu, setMobileMenu] = useState(false);
-const [selectedDeveloper, setSelectedDeveloper] = useState<any>(null);
+
   const services = [
     {
       icon: Database,
@@ -91,94 +106,7 @@ const [selectedDeveloper, setSelectedDeveloper] = useState<any>(null);
     },
   ];
 
-  const developers = [
-  {
-    id: 1,
-    name: "Rahul Sharma",
-    role: "Full Stack Developer",
-    image: "https://i.pravatar.cc/500?img=12",
-    experience: "4+ Years",
-    age: "26 Years",
-    location: "Jaipur, India",
-    description:
-      "Passionate full-stack developer building scalable web applications and modern digital products.",
-    skills: ["Next.js", "React", "Node.js", "MongoDB", "TypeScript"],
-    specialization: "Web Application Development",
-    education: "B.Tech Computer Science",
-    projects: "25+ Projects",
-    email: "rahul@example.com",
-    portfolio: "https://example.com",
-  },
-  {
-    id: 2,
-    name: "Priya Verma",
-    role: "AI & ML Developer",
-    image: "https://i.pravatar.cc/500?img=47",
-    experience: "3+ Years",
-    age: "25 Years",
-    location: "Jaipur, India",
-    description:
-      "AI enthusiast specializing in intelligent automation, machine learning and AI-powered applications.",
-    skills: ["Python", "Machine Learning", "LLMs", "LangChain", "API"],
-    specialization: "AI & Machine Learning",
-    education: "M.Tech Computer Science",
-    projects: "18+ Projects",
-    email: "priya@example.com",
-    portfolio: "https://example.com",
-  },
-  {
-    id: 3,
-    name: "Amit Kumar",
-    role: "Frontend Developer",
-    image: "https://i.pravatar.cc/500?img=11",
-    experience: "2+ Years",
-    age: "24 Years",
-    location: "India",
-    description:
-      "Creative frontend developer focused on responsive interfaces and user-friendly experiences.",
-    skills: ["React", "Next.js", "Tailwind CSS", "JavaScript", "UI/UX"],
-    specialization: "Frontend Development",
-    education: "BCA",
-    projects: "15+ Projects",
-    email: "amit@example.com",
-    portfolio: "https://example.com",
-  },
-  {
-    id: 4,
-    name: "Neha Singh",
-    role: "Python Developer",
-    image: "https://i.pravatar.cc/500?img=44",
-    experience: "3+ Years",
-    age: "25 Years",
-    location: "India",
-    description:
-      "Python developer experienced in backend systems, automation and data-driven applications.",
-    skills: ["Python", "Django", "FastAPI", "SQL", "Automation"],
-    specialization: "Backend & Automation",
-    education: "B.Tech IT",
-    projects: "20+ Projects",
-    email: "neha@example.com",
-    portfolio: "https://example.com",
-  },
-    {
-    id: 5,
-    name: "Nihal Singh",
-    role: "Python Developer",
-    image: "https://i.pravatar.cc/500?img=11",
-    experience: "1+ Years",
-    age: "25 Years",
-    location: "India",
-    description:
-      "Python developer experienced in backend systems, automation and data-driven applications.",
-    skills: ["Python", "Django", "FastAPI", "SQL", "Automation"],
-    specialization: "Backend & Automation",
-    education: "B.Tech IT",
-    projects: "20+ Projects",
-    email: "nihal@example.com",
-    portfolio: "https://example.com",
-  },
 
-];
 
   const process = [
     {
@@ -651,142 +579,10 @@ Choose How You Want to Work With Us.
 ========================================================= */}
 
 
-<ExpertDevelopers />
+<ExpertDevelopersClient developers={developers} />
 
 
-{/* =========================================================
-    DEVELOPER PROFILE POPUP
-========================================================= */}
 
-{selectedDeveloper && (
-  <div
-    className="fixed inset-0 z-[999] flex items-center justify-center bg-[#06152e]/75 p-4 backdrop-blur-sm"
-    onClick={() => setSelectedDeveloper(null)}
-  >
-    <div
-      className="relative max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl bg-white shadow-2xl"
-      onClick={(e) => e.stopPropagation()}
-    >
-
-      <button
-        onClick={() => setSelectedDeveloper(null)}
-        className="absolute right-4 top-4 z-10 rounded-full bg-white p-2 text-slate-600 shadow hover:text-red-500"
-        aria-label="Close profile"
-      >
-        <X size={21} />
-      </button>
-
-      {/* PROFILE HEADER */}
-
-      <div className="bg-gradient-to-r from-[#071744] to-[#0876ed] p-6 text-white sm:p-8">
-        <div className="flex flex-col items-center gap-5 sm:flex-row sm:items-center">
-
-          <img
-            src={selectedDeveloper.image}
-            alt={selectedDeveloper.name}
-            className="h-32 w-32 rounded-xl border-4 border-white/30 object-cover"
-          />
-
-          <div className="text-center sm:text-left">
-            <h2 className="text-2xl font-extrabold sm:text-3xl">
-              {selectedDeveloper.name}
-            </h2>
-
-            <p className="mt-2 font-semibold text-blue-100">
-              {selectedDeveloper.role}
-            </p>
-
-            <p className="mt-2 flex items-center justify-center gap-2 text-sm text-blue-100 sm:justify-start">
-              <MapPin size={15} />
-              {selectedDeveloper.location}
-            </p>
-          </div>
-
-        </div>
-      </div>
-
-      {/* PROFILE DETAILS */}
-
-      <div className="p-6 sm:p-8">
-
-        <h3 className="mb-4 text-lg font-extrabold text-[#071744]">
-          Professional Overview
-        </h3>
-
-        <p className="mb-6 text-sm leading-7 text-slate-600">
-          {selectedDeveloper.description}
-        </p>
-
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-
-          {[
-            ["Age", selectedDeveloper.age],
-            ["Experience", selectedDeveloper.experience],
-            ["Projects", selectedDeveloper.projects],
-            ["Education", selectedDeveloper.education],
-            ["Specialization", selectedDeveloper.specialization],
-            ["Location", selectedDeveloper.location],
-          ].map(([label, value]) => (
-            <div
-              key={label}
-              className="rounded-lg border border-slate-200 bg-slate-50 p-3"
-            >
-              <p className="text-xs font-semibold text-slate-400">
-                {label}
-              </p>
-              <p className="mt-1 text-sm font-bold text-[#071744]">
-                {value}
-              </p>
-            </div>
-          ))}
-
-        </div>
-
-        {/* SKILLS */}
-
-        <h3 className="mb-3 mt-7 text-lg font-extrabold text-[#071744]">
-          Technical Skills
-        </h3>
-
-        <div className="flex flex-wrap gap-2">
-          {selectedDeveloper.skills.map((skill: string) => (
-            <span
-              key={skill}
-              className="rounded-md bg-[#edf6ff] px-3 py-2 text-sm font-semibold text-[#0876ed]"
-            >
-              {skill}
-            </span>
-          ))}
-        </div>
-
-        {/* CONTACT */}
-
-        <div className="mt-8 flex flex-wrap gap-3 border-t border-slate-100 pt-6">
-
-          <a
-            href={`mailto:${selectedDeveloper.email}`}
-            className="inline-flex items-center gap-2 rounded-lg bg-[#0876ed] px-5 py-3 text-sm font-bold text-white hover:bg-[#0668d5]"
-          >
-            <Mail size={16} />
-            Contact Developer
-          </a>
-
-          <a
-            href={selectedDeveloper.portfolio}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-5 py-3 text-sm font-bold text-[#071744] hover:bg-slate-50"
-          >
-            View Portfolio
-            <ExternalLink size={15} />
-          </a>
-
-        </div>
-
-      </div>
-    </div>
-  </div>
-)}
 
       {/* =========================================================
           AI LEAD ENGINES

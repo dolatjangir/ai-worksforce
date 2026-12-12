@@ -57,7 +57,7 @@ export default function ExpertDevelopersClient({ developers }: Props) {
             No developers available right now.
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 lg:gap-5 xl:grid-cols-5">
             {developers.map((developer) => (
               <button
                 key={developer.id}
@@ -66,7 +66,8 @@ export default function ExpertDevelopersClient({ developers }: Props) {
                 className="group overflow-hidden rounded-xl border border-slate-200 bg-white text-left transition-all duration-300 hover:-translate-y-1 hover:border-[#0876ed] hover:shadow-lg"
               >
                 {/* Profile Image */}
-              <div className="h-40 w-full overflow-hidden bg-[#edf5ff]">
+              {/* Profile Image */}
+<div className="h-32 w-full overflow-hidden bg-[#edf5ff] sm:h-36 lg:h-40">
   <img
     src={developer.image || "/default-avatar.png"}
     alt={developer.name}

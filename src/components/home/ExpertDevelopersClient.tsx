@@ -66,13 +66,14 @@ export default function ExpertDevelopersClient({ developers }: Props) {
                 className="group overflow-hidden rounded-xl border border-slate-200 bg-white text-left transition-all duration-300 hover:-translate-y-1 hover:border-[#0876ed] hover:shadow-lg"
               >
                 {/* Profile Image */}
-                <div className="h-40 overflow-hidden bg-[#edf5ff]">
-                  <img
-                    src={developer.image}
-                    alt={developer.name}
-                    className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
-                  />
-                </div>
+              <div className="h-40 w-full overflow-hidden bg-[#edf5ff]">
+  <img
+    src={developer.image || "/default-avatar.png"}
+    alt={developer.name}
+    loading="lazy"
+    className="h-full w-full object-cover object-[center_25%] transition-transform duration-500 group-hover:scale-105"
+  />
+</div>
 
                 {/* Developer Details */}
                 <div className="p-4">

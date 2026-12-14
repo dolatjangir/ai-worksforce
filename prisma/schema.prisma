@@ -59,6 +59,32 @@ model Company {
   @@index([createdAt])
 }
 
+model Job {
+  id             String   @id @default(cuid())
+  title          String
+  slug           String   @unique
+  department     String
+  location       String
+  type           String
+  workMode       String?
+  experience     String?
+  salary         String?
+  description    String   @db.Text
+  responsibilities String? @db.Text
+  requirements  String?  @db.Text
+  status         JobStatus @default(DRAFT)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([status, createdAt])
+}
+
+enum JobStatus {
+  DRAFT
+  PUBLISHED
+  CLOSED
+}
+
 model Jobseeker {
   id String @id @default(cuid())
 

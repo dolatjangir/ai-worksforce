@@ -71,74 +71,7 @@ const benefits = [
    JOBS
 ========================================================= */
 
-const departments = [
-  {
-    name: "All Departments",
-    count: 12,
-    active: true,
-  },
-  {
-    name: "Engineering",
-    count: 4,
-  },
-  {
-    name: "Product",
-    count: 2,
-  },
-  {
-    name: "Sales & Growth",
-    count: 2,
-  },
-  {
-    name: "Marketing",
-    count: 2,
-  },
-  {
-    name: "Operations",
-    count: 1,
-  },
-  {
-    name: "People & Culture",
-    count: 1,
-  },
-];
 
-const jobs = [
-  {
-    title: "AI/ML Engineer",
-    slug: "ai-ml-engineer",
-    department: "Engineering",
-    location: "Bengaluru, India (Hybrid)",
-    type: "Full-time",
-    icon: Rocket,
-  },
-  {
-    title: "AI Operator",
-    slug: "ai-operator",
-    department: "Operations",
-    location: "Remote / India",
-    type: "Full-time",
-    icon: Users,
-  },
-  {
-    title: "AI Specialist",
-    slug: "ai-specialist",
-    department: "AI Solutions",
-    location: "Jaipur, India (Hybrid)",
-    type: "Full-time",
-    icon: BriefcaseBusiness,
-  },
-  {
-    title: "Digital Marketing Specialist",
-    slug: "digital-marketing-specialist",
-    department: "Marketing",
-    location: "Remote / India",
-    type: "Full-time",
-    icon: BarChart3,
-  },
-
- 
-];
 
 /* =========================================================
    HIRING PROCESS
@@ -176,17 +109,86 @@ const hiringSteps = [
 ];
 
 
+type CareerJob = {
+  id: string;
+  title: string;
+  slug: string;
+  department: string;
+  location: string;
+  type: string;
+  workMode: string | null;
+  experience: string | null;
+  salary: string | null;
+  description: string;
+};
+
+type CareersPageProps = {
+  jobs: CareerJob[];
+};
+
+
+function getJobIcon(department: string) {
+  const value = department.toLowerCase();
+
+  if (
+    value.includes("engineering") ||
+    value.includes("ai") ||
+    value.includes("technology")
+  ) {
+    return Rocket;
+  }
+
+  if (
+    value.includes("marketing") ||
+    value.includes("sales") ||
+    value.includes("growth")
+  ) {
+    return BarChart3;
+  }
+
+  if (
+    value.includes("operation") ||
+    value.includes("people") ||
+    value.includes("hr")
+  ) {
+    return Users;
+  }
+
+  return BriefcaseBusiness;
+}
 
 /* =========================================================
    PAGE
 ========================================================= */
 
-export default function CareersPage() {
+export default function CareersPage({ jobs }: CareersPageProps) {
   const [mobileMenuOpen, setMobileMenuOpen] =
     useState(false);
 
   const [activeDepartment, setActiveDepartment] =
-    useState("All Departments");
+  useState("All Departments");
+
+const departments = [
+  {
+    name: "All Departments",
+    count: jobs.length,
+  },
+  ...Array.from(
+    new Set(jobs.map((job) => job.department))
+  )
+    .sort()
+    .map((name) => ({
+      name,
+      count: jobs.filter((job) => job.department === name).length,
+    })),
+];
+
+const filteredJobs =
+  activeDepartment === "All Departments"
+    ? jobs
+    : jobs.filter(
+        (job) => job.department === activeDepartment
+      );
 
   return (
     <main className="min-h-screen overflow-x-hidden bg-white font-sans text-[var(--color-heading)]">
@@ -273,13 +275,14 @@ export default function CareersPage() {
             </p>
           </div>
 
-          <Link
-            href="#"
-            className="inline-flex items-center gap-2 text-sm font-bold text-[var(--color-primary)] sm:text-base"
-          >
-            View All Jobs
-            <ArrowRight className="size-4" />
-          </Link>
+          {/* <Link
+  href="#open-positions"
+  onClick={() => setActiveDepartment("All Departments")}
+  className="inline-flex items-center gap-2 text-sm font-bold text-[var(--color-primary)] sm:text-base"
+>
+  View All Jobs
+  <ArrowRight className="size-4" />
+</Link> */}
         </div>
 
         {/* Jobs Area */}
@@ -326,65 +329,96 @@ export default function CareersPage() {
 
           {/* Job List */}
 
-          <div className="space-y-3">
-            {jobs.map((job) => {
-              const JobIcon = job.icon;
+          
+<div className="space-y-3">
+  {filteredJobs.length > 0 ? (
+    filteredJobs.map((job) => {
+      const JobIcon = getJobIcon(job.department);
 
-              return (
-                <article
-                  key={job.title}
-                  className="group rounded-xl border border-blue-100 bg-white p-4 shadow-[0_4px_18px_rgba(24,74,140,0.05)] transition hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-lg sm:p-5"
-                >
-                  <div className="grid gap-4 lg:grid-cols-[1fr_auto] lg:items-center">
-                    <div>
-                      <div className="flex items-center gap-3">
-                        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-indigo-50 text-[var(--color-primary)]">
-                          <JobIcon className="size-5" />
-                        </span>
+      return (
+        <article
+          key={job.id}
+          className="group rounded-xl border border-blue-100 bg-white p-4 shadow-[0_4px_18px_rgba(24,74,140,0.05)] transition hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-lg sm:p-5"
+        >
+          <div className="grid gap-4 lg:grid-cols-[1fr_auto] lg:items-center">
+            <div>
+              <div className="flex items-center gap-3">
+                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-indigo-50 text-[var(--color-primary)]">
+                  <JobIcon className="size-5" />
+                </span>
 
-                        <h3 className="text-base font-bold tracking-tight text-[var(--color-heading)] sm:text-lg">
-                          {job.title}
-                        </h3>
-                      </div>
+                <h3 className="text-base font-bold tracking-tight text-[var(--color-heading)] sm:text-lg">
+                  {job.title}
+                </h3>
+              </div>
 
-                      <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 pl-0 text-xs text-[var(--color-text-muted)] sm:text-sm lg:pl-13">
-                        <span className="inline-flex items-center gap-1.5">
-                          <BriefcaseBusiness className="size-4" />
-                          {job.department}
-                        </span>
+              <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 pl-0 text-xs text-[var(--color-text-muted)] sm:text-sm lg:pl-13">
+                <span className="inline-flex items-center gap-1.5">
+                  <BriefcaseBusiness className="size-4" />
+                  {job.department}
+                </span>
 
-                        <span className="inline-flex items-center gap-1.5">
-                          <MapPin className="size-4" />
-                          {job.location}
-                        </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <MapPin className="size-4" />
+                  {job.location}
+                  {job.workMode ? ` (${job.workMode})` : ""}
+                </span>
 
-                        <span className="inline-flex items-center gap-1.5">
-                          <Clock3 className="size-4" />
-                          {job.type}
-                        </span>
-                      </div>
-                    </div>
+                <span className="inline-flex items-center gap-1.5">
+                  <Clock3 className="size-4" />
+                  {job.type}
+                </span>
 
-                    <div className="flex items-center justify-between gap-4 border-t border-slate-100 pt-3 lg:border-0 lg:pt-0">
-                      <ChevronRight className="hidden size-5 text-[var(--color-primary)] lg:block" />
+                {job.experience && (
+                  <span className="inline-flex items-center gap-1.5">
+                    <Users className="size-4" />
+                    {job.experience}
+                  </span>
+                )}
+              </div>
+            </div>
 
-                   {/* href={`/company/careers/${job.title
-                          .toLowerCase()
-                          .replace(/[^a-z0-9]+/g, "-")}`} */}
+            <div className="flex items-center justify-between gap-4 border-t border-slate-100 pt-3 lg:border-0 lg:pt-0">
+              <ChevronRight className="hidden size-5 text-[var(--color-primary)] lg:block" />
 
-                      <Link
-                        href={`/company/careers/apply-now?job=${job.slug}`}
-                        className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-[var(--color-primary)] to-[var(--color-violet-600)] px-4 text-sm font-bold text-white transition hover:-translate-y-0.5 sm:px-5"
-                      >
-                        Apply Now
-                        <ArrowRight className="size-4" />
-                      </Link>
-                    </div>
-                  </div>
-                </article>
-              );
-            })}
+              <Link
+                href={`/company/careers/apply-now?job=${encodeURIComponent(job.slug)}`}
+                className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-[var(--color-primary)] to-[var(--color-violet-600)] px-4 text-sm font-bold text-white transition hover:-translate-y-0.5 sm:px-5"
+              >
+                Apply Now
+                <ArrowRight className="size-4" />
+              </Link>
+            </div>
           </div>
+        </article>
+      );
+    })
+  ) : (
+    <div className="rounded-xl border border-dashed border-gray-300 bg-gray-50 px-5 py-12 text-center">
+      <BriefcaseBusiness className="mx-auto size-10 text-gray-400" />
+
+      <h3 className="mt-4 text-lg font-bold text-gray-800">
+        No Open Positions
+      </h3>
+
+      <p className="mt-2 text-sm text-gray-500">
+        There are currently no published jobs in this department.
+        Please check back later.
+      </p>
+
+      {activeDepartment !== "All Departments" && (
+        <button
+          type="button"
+          onClick={() => setActiveDepartment("All Departments")}
+          className="mt-4 font-semibold text-[var(--color-primary)]"
+        >
+          View All Departments
+        </button>
+      )}
+    </div>
+  )}
+</div>
+
         </div>
       </section>
       {/* =====================================================

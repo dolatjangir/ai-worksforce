@@ -11,6 +11,7 @@ import {
   X,
   LogOut,
   SquareLibrary,
+  BriefcaseBusiness,
   BrickWall,
   UsersRound,
   SquareUser,
@@ -68,6 +69,12 @@ export default function DashboardLayoutClient({
       path: "/admin-dashboard/contact-us",
       label: "Contact-Us Requirements",
       icon: UsersRound,
+    },
+   
+ {
+      path: "/admin-dashboard/jobs",
+      label: "Jobs Management",
+      icon: BriefcaseBusiness,
     },
      {
       path: "/admin-dashboard/registrations",

@@ -1,9 +1,17 @@
 "use client";
 
-import { useRef, useState, useActionState, useEffect, type ChangeEvent } from "react";
+import {
+  useRef,
+  useState,
+  useActionState,
+  useEffect,
+  startTransition,
+  type ChangeEvent,
+  type FormEvent,
+} from "react";
 import {
   Building2, UserRound, Upload, FileText, ImagePlus, BriefcaseBusiness,
-  ChevronDown, LockKeyhole, Phone,X,
+  ChevronDown, LockKeyhole, X,
   Sparkles, UsersRound, Settings, ChartNoAxesColumnIncreasing,
   ShieldCheck, Zap, TrendingUp,
 } from "lucide-react";
@@ -14,10 +22,7 @@ type TabType = "company" | "jobseeker";
 const inputClass =
   "w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-[#071744] outline-none transition placeholder:text-slate-400 focus:border-[#0876ed] focus:ring-4 focus:ring-blue-50";
 
-const labelClass =
-  "mb-1.5 block text-sm font-semibold text-[#071744]";
-
-
+const labelClass = "mb-1.5 block text-sm font-semibold text-[#071744]";
 
 type RegistrationFieldError = {
   field: string;
@@ -45,7 +50,6 @@ async function companyRegisterAction(
 ): Promise<ActionState> {
   try {
     // Copy the submitted fields into a new FormData instance.
-    // The constructor does not accept another FormData object.
     const registrationData = new FormData();
 
     for (const [key, value] of formData.entries()) {
@@ -89,35 +93,23 @@ async function companyRegisterAction(
 // JOBSEEKER REGISTRATION
 // ==========================================
 
-
-
 async function jobSeekerRegisterAction(
   _prevState: ActionState,
   formData: FormData
 ): Promise<ActionState> {
   try {
-    console.log("1. Jobseeker registration started");
-
     const profileImage = formData.get("profileImage");
     const resume = formData.get("resume");
 
     // Validate profile image
     if (!(profileImage instanceof File) || profileImage.size === 0) {
-      return {
-        success: false,
-        message: "Please select a profile image.",
-      };
+      return { success: false, message: "Please select a profile image." };
     }
 
     // Validate resume
     if (!(resume instanceof File) || resume.size === 0) {
-      return {
-        success: false,
-        message: "Please select your resume.",
-      };
+      return { success: false, message: "Please select your resume." };
     }
-
-    console.log("2. Files validated");
 
     // --------------------------------
     // UPLOAD IMAGE TO SERVER API
@@ -126,15 +118,10 @@ async function jobSeekerRegisterAction(
     const imageFormData = new FormData();
     imageFormData.append("file", profileImage);
 
-    console.log("3. Uploading image to Cloudinary");
-
-    const imageResponse = await fetch(
-      "/api/upload/profile-image",
-      {
-        method: "POST",
-        body: imageFormData,
-      }
-    );
+    const imageResponse = await fetch("/api/upload/profile-image", {
+      method: "POST",
+      body: imageFormData,
+    });
 
     const imageResult = await imageResponse.json();
 
@@ -148,8 +135,6 @@ async function jobSeekerRegisterAction(
     }
 
     const profileImageUrl: string = imageResult.imageUrl;
-
-    console.log("4. Cloudinary upload successful");
 
     // --------------------------------
     // PREPARE JOBSEEKER REGISTRATION
@@ -170,9 +155,7 @@ async function jobSeekerRegisterAction(
 
         registrationData.append("skills", JSON.stringify(skills));
       } else if (key === "projects" && typeof value === "string") {
-        const projects = value.trim()
-          ? [{ description: value.trim() }]
-          : [];
+        const projects = value.trim() ? [{ description: value.trim() }] : [];
 
         registrationData.append("projects", JSON.stringify(projects));
       } else {
@@ -187,16 +170,12 @@ async function jobSeekerRegisterAction(
     // CALL JOBSEEKER REGISTRATION API
     // --------------------------------
 
-    console.log("5. Calling Jobseeker registration API");
-
     const response = await fetch("/api/register/jobseeker", {
       method: "POST",
       body: registrationData,
     });
 
     const result = await response.json();
-
-    console.log("6. Jobseeker API response:", result);
 
     return {
       success: response.ok && result.success,
@@ -213,11 +192,44 @@ async function jobSeekerRegisterAction(
   }
 }
 
+// ==========================================
+// STATUS MESSAGE (shown above the sticky submit button)
+// ==========================================
 
+function StatusMessage({ state }: { state: ActionState }) {
+  if (!state.message) return null;
 
+  return (
+    <div
+      role={state.success ? "status" : "alert"}
+      aria-live="polite"
+      className={`mb-3 max-h-40 overflow-y-auto rounded-xl border p-3 ${
+        state.success
+          ? "border-green-200 bg-green-50"
+          : "border-red-200 bg-red-50"
+      }`}
+    >
+      <p
+        className={`text-sm font-semibold ${
+          state.success ? "text-green-700" : "text-red-700"
+        }`}
+      >
+        {state.message}
+      </p>
 
-
-
+      {!state.success && state.errors && state.errors.length > 0 && (
+        <ul className="mt-2 list-disc space-y-1 pl-5">
+          {state.errors.map((error, index) => (
+            <li key={`${error.field}-${index}`} className="text-sm text-red-600">
+              <span className="font-semibold">{error.field}:</span>{" "}
+              {error.message}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
 
 export default function RegisterPage() {
   const [activeTab, setActiveTab] = useState<TabType>("company");
@@ -225,11 +237,66 @@ export default function RegisterPage() {
   const [profileImage, setProfileImage] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
 
-  const [companyState, companyAction, isCompanyPending] = useActionState(companyRegisterAction, initialState);
-  const [jobSeekerState, jobSeekerAction, isJobSeekerPending] = useActionState(jobSeekerRegisterAction, initialState);
+  const [companyState, companyAction, isCompanyPending] = useActionState(
+    companyRegisterAction,
+    initialState
+  );
+  const [jobSeekerState, jobSeekerAction, isJobSeekerPending] = useActionState(
+    jobSeekerRegisterAction,
+    initialState
+  );
 
+  const companyFormRef = useRef<HTMLFormElement>(null);
+  const jobSeekerFormRef = useRef<HTMLFormElement>(null);
   const resumeRef = useRef<HTMLInputElement>(null);
   const imageRef = useRef<HTMLInputElement>(null);
+
+  // --------------------------------------------------------------
+  // Submit handlers.
+  // React 19 automatically resets uncontrolled forms after a form
+  // `action` finishes, even when the request failed. Submitting via
+  // onSubmit avoids that, so the fields are kept on failure and are
+  // only cleared manually (see the effects below) after success.
+  // --------------------------------------------------------------
+  const handleCompanySubmit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    startTransition(() => {
+      companyAction(formData);
+    });
+  };
+
+  const handleJobSeekerSubmit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    startTransition(() => {
+      jobSeekerAction(formData);
+    });
+  };
+
+  // Clear the company form only after a successful submission.
+  useEffect(() => {
+    if (companyState.success) {
+      companyFormRef.current?.reset();
+    }
+  }, [companyState]);
+
+  // Clear the job seeker form (and file/preview state) only after success.
+  useEffect(() => {
+    if (jobSeekerState.success) {
+      jobSeekerFormRef.current?.reset();
+      setResume(null);
+      setProfileImage(null);
+      setImagePreview(null);
+    }
+  }, [jobSeekerState]);
+
+  // Release the blob URL of the previous image preview.
+  useEffect(() => {
+    return () => {
+      if (imagePreview) URL.revokeObjectURL(imagePreview);
+    };
+  }, [imagePreview]);
 
   const handleResumeChange = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -262,8 +329,7 @@ export default function RegisterPage() {
       return;
     }
     setProfileImage(file);
-    const previewUrl = URL.createObjectURL(file);
-    setImagePreview(previewUrl);
+    setImagePreview(URL.createObjectURL(file));
   };
 
   const switchTab = (tab: TabType) => setActiveTab(tab);
@@ -280,7 +346,7 @@ export default function RegisterPage() {
     const timeoutId = window.setTimeout(() => {
       setIsFeatureAnimating(true);
       setFeatureSlideIndex((currentIndex) =>
-        currentIndex >= 2 ? 3 : currentIndex + 1,
+        currentIndex >= 2 ? 3 : currentIndex + 1
       );
     }, 4000);
 
@@ -326,340 +392,240 @@ export default function RegisterPage() {
     setFeatureSlideIndex(targetIndex);
   };
 
+  const featureSlides = [
+    // Slide 1: AI Operations
+    [
+      {
+        title: "AI Agents",
+        description: "Capture leads and follow up 24/7",
+        icon: <UsersRound className="size-5 text-cyan-300" fill="currentColor" />,
+        iconBoxClass:
+          "border border-blue-400/15 bg-gradient-to-br from-blue-600/80 to-blue-900/80 shadow-lg shadow-blue-950/30",
+      },
+      {
+        title: "AI Automation",
+        description: "Automate repetitive tasks and workflows",
+        icon: <Settings className="size-5 text-white" strokeWidth={3} />,
+        iconBoxClass:
+          "border border-violet-400/15 bg-gradient-to-br from-indigo-600 to-violet-800 shadow-lg shadow-indigo-950/30",
+      },
+      {
+        title: "AI Customer Operations",
+        description: "Improve customer support and service",
+        icon: <ShieldCheck className="size-5 text-cyan-300" />,
+        iconBoxClass:
+          "border border-blue-400/15 bg-gradient-to-br from-blue-600/80 to-blue-900/80 shadow-lg shadow-blue-950/30",
+      },
+    ],
 
+    // Slide 2: AI Sales & Growth
+    [
+      {
+        title: "AI Sales & Outreach",
+        description: "Engage prospects and follow up efficiently",
+        icon: <TrendingUp className="size-5 text-cyan-300" />,
+        iconBoxClass:
+          "border border-blue-400/15 bg-gradient-to-br from-blue-600/80 to-blue-900/80 shadow-lg shadow-blue-950/30",
+      },
+      {
+        title: "AI Lead Generation",
+        description: "Discover and qualify potential customers",
+        icon: <Sparkles className="size-5 text-white" />,
+        iconBoxClass:
+          "border border-violet-400/15 bg-gradient-to-br from-indigo-600 to-violet-800 shadow-lg shadow-indigo-950/30",
+      },
+      {
+        title: "AI CRM Automation",
+        description: "Streamline customer data and sales workflows",
+        icon: <Settings className="size-5 text-cyan-300" />,
+        iconBoxClass:
+          "border border-blue-400/15 bg-gradient-to-br from-blue-600/80 to-blue-900/80 shadow-lg shadow-blue-950/30",
+      },
+    ],
 
-const featureSlides = [
-  // Slide 1: AI Operations
-  [
-    {
-      title: "AI Agents",
-      description: "Capture leads and follow up 24/7",
-      icon: <UsersRound className="size-5 text-cyan-300" fill="currentColor" />,
-      iconBoxClass:
-        "border border-blue-400/15 bg-gradient-to-br from-blue-600/80 to-blue-900/80 shadow-lg shadow-blue-950/30",
-    },
-    {
-      title: "AI Automation",
-      description: "Automate repetitive tasks and workflows",
-      icon: <Settings className="size-5 text-white" strokeWidth={3} />,
-      iconBoxClass:
-        "border border-violet-400/15 bg-gradient-to-br from-indigo-600 to-violet-800 shadow-lg shadow-indigo-950/30",
-    },
-    {
-      title: "AI Customer Operations",
-      description: "Improve customer support and service",
-      icon: <ShieldCheck className="size-5 text-cyan-300" />,
-      iconBoxClass:
-        "border border-blue-400/15 bg-gradient-to-br from-blue-600/80 to-blue-900/80 shadow-lg shadow-blue-950/30",
-    },
-  ],
+    // Slide 3: AI Insights & Marketing
+    [
+      {
+        title: "AI Data & Research",
+        description: "Turn business data into useful insights",
+        icon: <ChartNoAxesColumnIncreasing className="size-5 text-cyan-300" />,
+        iconBoxClass:
+          "border border-blue-400/15 bg-gradient-to-br from-blue-600/80 to-blue-900/80 shadow-lg shadow-blue-950/30",
+      },
+      {
+        title: "AI Digital Marketing",
+        description: "Scale marketing tasks and campaigns",
+        icon: <Zap className="size-5 text-white" />,
+        iconBoxClass:
+          "border border-violet-400/15 bg-gradient-to-br from-indigo-600 to-violet-800 shadow-lg shadow-indigo-950/30",
+      },
+      {
+        title: "AI Business Intelligence",
+        description: "Make smarter, data-driven decisions",
+        icon: <TrendingUp className="size-5 text-cyan-300" />,
+        iconBoxClass:
+          "border border-blue-400/15 bg-gradient-to-br from-blue-600/80 to-blue-900/80 shadow-lg shadow-blue-950/30",
+      },
+    ],
+  ];
 
-  // Slide 2: AI Sales & Growth
-  [
-    {
-      title: "AI Sales & Outreach",
-      description: "Engage prospects and follow up efficiently",
-      icon: <TrendingUp className="size-5 text-cyan-300" />,
-      iconBoxClass:
-        "border border-blue-400/15 bg-gradient-to-br from-blue-600/80 to-blue-900/80 shadow-lg shadow-blue-950/30",
-    },
-    {
-      title: "AI Lead Generation",
-      description: "Discover and qualify potential customers",
-      icon: <Sparkles className="size-5 text-white" />,
-      iconBoxClass:
-        "border border-violet-400/15 bg-gradient-to-br from-indigo-600 to-violet-800 shadow-lg shadow-indigo-950/30",
-    },
-    {
-      title: "AI CRM Automation",
-      description: "Streamline customer data and sales workflows",
-      icon: <Settings className="size-5 text-cyan-300" />,
-      iconBoxClass:
-        "border border-blue-400/15 bg-gradient-to-br from-blue-600/80 to-blue-900/80 shadow-lg shadow-blue-950/30",
-    },
-  ],
+  const tabButtonClass = (tab: TabType) =>
+    `flex items-center justify-center gap-2 rounded-xl border px-3 py-3.5 text-sm font-bold transition-all ${
+      activeTab === tab
+        ? "border-[#0876ed] bg-[#0876ed] text-white shadow-md shadow-blue-100"
+        : "border-slate-200 bg-white text-slate-600 hover:border-blue-300 hover:bg-blue-50"
+    }`;
 
-  // Slide 3: AI Insights & Marketing
-  [
-    {
-      title: "AI Data & Research",
-      description: "Turn business data into useful insights",
-      icon: <ChartNoAxesColumnIncreasing className="size-5 text-cyan-300" />,
-      iconBoxClass:
-        "border border-blue-400/15 bg-gradient-to-br from-blue-600/80 to-blue-900/80 shadow-lg shadow-blue-950/30",
-    },
-    {
-      title: "AI Digital Marketing",
-      description: "Scale marketing tasks and campaigns",
-      icon: <Zap className="size-5 text-white" />,
-      iconBoxClass:
-        "border border-violet-400/15 bg-gradient-to-br from-indigo-600 to-violet-800 shadow-lg shadow-indigo-950/30",
-    },
-    {
-      title: "AI Business Intelligence",
-      description: "Make smarter, data-driven decisions",
-      icon: <TrendingUp className="size-5 text-cyan-300" />,
-      iconBoxClass:
-        "border border-blue-400/15 bg-gradient-to-br from-blue-600/80 to-blue-900/80 shadow-lg shadow-blue-950/30",
-    },
-  ],
-];
   return (
     <main
-      className="relative isolate flex h-dvh w-full items-center justify-center overflow-hidden bg-[#e9efff] p-3 sm:p-4 lg:p-5"
+      className="grid h-dvh w-full grid-cols-1 overflow-hidden bg-white lg:grid-cols-[minmax(440px,40%)_1fr]"
       style={{ fontFamily: "Arial, Helvetica, sans-serif" }}
     >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10"
-        style={{
-          background: `
-            linear-gradient(137deg, transparent 0% 16%, rgba(255,255,255,.38) 16% 27%, transparent 27% 34%, rgba(255,255,255,.58) 34% 48%, transparent 48% 76%, rgba(218,208,255,.6) 76% 84%, transparent 84%),
-            radial-gradient(ellipse at 3% 0%, #9dbaff, transparent 48%),
-            radial-gradient(ellipse at 98% 100%, #658aff, transparent 42%),
-            linear-gradient(125deg, #dbe6ff, #f8fcff 68%, #d9d8ff)
-          `,
-        }}
-      />
-
-      <div className="mx-auto grid h-full min-h-0 w-full max-w-[1448px] grid-cols-1 items-stretch gap-[3px] lg:grid-cols-[842fr_602fr]">
-       <section
-
-  aria-label="AI WorksForce — AI agents, automation, and business results"
-
-  className="
-
-    relative hidden h-full  w-full
-
-    overflow-hidden rounded-[24px] bg-[#020b29]
-
-    lg:block
-
-  "
-
->
-
-  {/* Background image: robot and visual elements */}
-
-  <img
-
-    src="https://res.cloudinary.com/fvsobjbv/image/upload/v1792221299/login-left-img.png"
-
-    alt="login-left-img"
-
-    aria-hidden="true"
-
-    draggable={false}
-
-    className="
-
-      pointer-events-none absolute inset-0
-
-      h-full w-full select-none object-cover object-center
-
-    "
-
-  />
-
-
-
-  {/* Dark overlay for readable text */}
-
-  <div
-
-    aria-hidden="true"
-
-    className="
-
-      pointer-events-none absolute inset-0
-
-      bg-gradient-to-r from-[#020b29]/95
-
-      via-[#020b29]/80 to-[#020b29]/10
-
-    "
-
-  />
-
-
-
-  {/* Content */}
-
-  <div
-
-    className="
-
-      relative z-10 flex h-fit
-
-      flex-col px-7 py-8 xl:px-10 
-
-      2xl:px-12
-
-    "
-
-  >
-
-
-
-
-
-    {/* Main text */}
-
-    <div className="max-w-[490px] shrink-0">
-
-      <div
-
-        className="
-
-          mb-5 inline-flex items-center rounded-full
-
-          border border-white/10
-
-          bg-gradient-to-r from-blue-600/90 to-indigo-500/40
-
-          px-4 py-2 text-xs font-semibold text-white
-
-          shadow-lg shadow-blue-950/20 xl:text-sm
-
-        "
-
+      {/* =====================================
+          LEFT: FIXED BRAND PANEL (never scrolls)
+      ====================================== */}
+      <section
+        aria-label="AI WorksForce — AI agents, automation, and business results"
+        className="relative hidden h-full w-full overflow-hidden bg-[#020b29] lg:block"
       >
+        {/* Background image: robot and visual elements */}
+        <img
+          src="https://res.cloudinary.com/fvsobjbv/image/upload/v1792221299/login-left-img.png"
+          alt="login-left-img"
+          aria-hidden="true"
+          draggable={false}
+          className="pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-center"
+        />
 
-        Welcome to AI WorksForce
+        {/* Dark overlay for readable text */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#020b29]/95 via-[#020b29]/80 to-[#020b29]/10"
+        />
 
-      </div>
+        {/* Content */}
+        <div className="relative z-10 flex h-full flex-col px-7 py-8 xl:px-10 2xl:px-12">
+          {/* Main text */}
+          <div className="max-w-[490px] shrink-0">
+            <div className="mb-5 inline-flex items-center rounded-full border border-white/10 bg-gradient-to-r from-blue-600/90 to-indigo-500/40 px-4 py-2 text-xs font-semibold text-white shadow-lg shadow-blue-950/20 xl:text-sm">
+              Welcome to AI WorksForce
+            </div>
 
+            <h1 className="text-[clamp(30px,3.5vw,48px)] font-bold leading-[1.12] tracking-[-0.035em] text-white">
+              Your AI Workforce
+              <br />
+              for{" "}
+              <span className="bg-gradient-to-r from-[#25c5ff] via-[#4387ff] to-[#9b4dff] bg-clip-text text-transparent">
+                Real Business
+                <br />
+                Results
+              </span>
+            </h1>
 
-
-      <h1 className="text-[clamp(30px,3.5vw,48px)] font-bold leading-[1.12] tracking-[-0.035em] text-white">
-
-        Your AI Workforce
-
-        <br />
-
-        for{" "}
-
-        <span className="bg-gradient-to-r from-[#25c5ff] via-[#4387ff] to-[#9b4dff] bg-clip-text text-transparent">
-
-          Real Business
-
-          <br />
-
-          Results
-
-        </span>
-
-      </h1>
-
-
-
-      <p className="mt-5 max-w-[430px] text-sm leading-7 text-blue-100/90 xl:text-base">
-
-        Automate. Operate. Scale. All in one platform
-
-        with AI Agents, automation and human expertise.
-
-      </p>
-
-    </div>
-
-
-
-    {/* Feature list carousel */}
-  {/* Feature list carousel */}
-<div
-  className="mt-7 max-w-[430px] overflow-hidden xl:mt-8"
-  aria-label="AI WorksForce features"
->
-  <div aria-live="polite" className="overflow-hidden">
-    <div
-      className="flex w-[400%]"
-      style={{
-        transform: `translateX(-${featureSlideIndex * 25}%)`,
-        transition: featureSlideTransition
-          ? "transform 700ms cubic-bezier(0.22, 1, 0.36, 1)"
-          : "none",
-      }}
-      onTransitionEnd={handleFeatureTransitionEnd}
-    >
-      {[...featureSlides, ...featureSlides.slice(0, 1)].map(
-        (slide, slideIndex) => (
-          <div
-            key={`feature-slide-${slideIndex}`}
-            className="flex w-1/4 shrink-0 flex-col gap-4 xl:gap-5"
-          >
-            {slide.map((feature) => (
-              <div
-                key={feature.title}
-                className="flex items-center gap-4"
-              >
-                <div
-                  className={`flex size-[48px] shrink-0 items-center justify-center rounded-xl ${feature.iconBoxClass}`}
-                >
-                  {feature.icon}
-                </div>
-
-                <div>
-                  <h2 className="text-sm font-medium text-white xl:text-base">
-                    {feature.title}
-                  </h2>
-
-                  <p className="mt-1 text-xs leading-5 text-blue-100/85 xl:text-sm">
-                    {feature.description}
-                  </p>
-                </div>
-              </div>
-            ))}
+            <p className="mt-5 max-w-[430px] text-sm leading-7 text-blue-100/90 xl:text-base">
+              Automate. Operate. Scale. All in one platform with AI Agents,
+              automation and human expertise.
+            </p>
           </div>
-        ),
-      )}
-    </div>
-  </div>
-</div>
 
-    {/* Bottom slide indicators */}
-    <div className="mt-auto flex items-center gap-1.5 pt-5">
-      {[
-  "AI Operations",
-  "AI Sales & Growth",
-  "AI Insights & Marketing",
-].map(
-        (featureTitle, index) => {
-          const isActive = featureSlideIndex % 3 === index;
+          {/* Feature list carousel */}
+          <div
+            className="mt-7 max-w-[430px] overflow-hidden xl:mt-8"
+            aria-label="AI WorksForce features"
+          >
+            <div aria-live="polite" className="overflow-hidden">
+              <div
+                className="flex w-[400%]"
+                style={{
+                  transform: `translateX(-${featureSlideIndex * 25}%)`,
+                  transition: featureSlideTransition
+                    ? "transform 700ms cubic-bezier(0.22, 1, 0.36, 1)"
+                    : "none",
+                }}
+                onTransitionEnd={handleFeatureTransitionEnd}
+              >
+                {[...featureSlides, ...featureSlides.slice(0, 1)].map(
+                  (slide, slideIndex) => (
+                    <div
+                      key={`feature-slide-${slideIndex}`}
+                      className="flex w-1/4 shrink-0 flex-col gap-4 xl:gap-5"
+                    >
+                      {slide.map((feature) => (
+                        <div key={feature.title} className="flex items-center gap-4">
+                          <div
+                            className={`flex size-[48px] shrink-0 items-center justify-center rounded-xl ${feature.iconBoxClass}`}
+                          >
+                            {feature.icon}
+                          </div>
 
-          return (
-            <button
-              key={featureTitle}
-              type="button"
-              aria-label={`Show feature ${index + 1}: ${featureTitle}`}
-              aria-pressed={isActive}
-              onClick={() => goToFeatureSlide(index)}
-              className={`${
-                isActive
-                  ? "h-1.5 w-9 rounded-full bg-sky-400"
-                  : "h-1.5 w-7 rounded-full bg-slate-400/50"
-              } cursor-pointer border-0 p-0 transition-all duration-500`}
-            />
-          );
-        },
-      )}
-    </div>
+                          <div>
+                            <h2 className="text-sm font-medium text-white xl:text-base">
+                              {feature.title}
+                            </h2>
+                            <p className="mt-1 text-xs leading-5 text-blue-100/85 xl:text-sm">
+                              {feature.description}
+                            </p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )
+                )}
+              </div>
+            </div>
+          </div>
 
-  </div>
+          {/* Bottom slide indicators */}
+          <div className="mt-auto flex items-center gap-1.5 pt-5">
+            {["AI Operations", "AI Sales & Growth", "AI Insights & Marketing"].map(
+              (featureTitle, index) => {
+                const isActive = featureSlideIndex % 3 === index;
 
-</section>
+                return (
+                  <button
+                    key={featureTitle}
+                    type="button"
+                    aria-label={`Show feature ${index + 1}: ${featureTitle}`}
+                    aria-pressed={isActive}
+                    onClick={() => goToFeatureSlide(index)}
+                    className={`${
+                      isActive
+                        ? "h-1.5 w-9 rounded-full bg-sky-400"
+                        : "h-1.5 w-7 rounded-full bg-slate-400/50"
+                    } cursor-pointer border-0 p-0 transition-all duration-500`}
+                  />
+                );
+              }
+            )}
+          </div>
+        </div>
+      </section>
 
-        {/* Registration panel */}
-        <section
-          aria-labelledby="register-title"
-          className="relative flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-[25px] border border-[#d9e3ff] bg-white/[0.97] shadow-xl"
-        >
-          {/* Fixed brand and page heading */}
-          <div className="shrink-0 px-5 pb-4 pt-5 sm:px-8 lg:px-[8%]">
-            <Link href="/" className="relative mb-3 block aspect-[460/92] w-full max-w-[390px] overflow-hidden">
-              <img src="/aiworksforce-logo.png" alt="AI WorksForce" draggable={false} className="absolute inset-0 h-full w-full select-none object-contain object-left" />
+      {/* =====================================
+          RIGHT: FULLY SCROLLABLE REGISTRATION PANEL
+      ====================================== */}
+      <section
+        aria-labelledby="register-title"
+        className="h-full min-w-0 overflow-y-auto overscroll-contain bg-white"
+      >
+        <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col">
+          {/* Brand and page heading */}
+          <div className="px-5 pb-4 pt-6 sm:px-10">
+            <Link
+              href="/"
+              className="relative mb-3 block aspect-[460/92] w-full max-w-[390px] overflow-hidden"
+            >
+              <img
+                src="/aiworksforce-logo.png"
+                alt="AI WorksForce"
+                draggable={false}
+                className="absolute inset-0 h-full w-full select-none object-contain object-left"
+              />
             </Link>
-            <h1 id="register-title" className="text-[27px] font-bold leading-tight tracking-[-0.7px] text-[#090d26] sm:text-[30px]">
+            <h1
+              id="register-title"
+              className="text-[27px] font-bold leading-tight tracking-[-0.7px] text-[#090d26] sm:text-[30px]"
+            >
               Create your account
             </h1>
             <p className="mt-1.5 text-sm leading-6 text-[#65729a] sm:text-[15px]">
@@ -667,109 +633,72 @@ const featureSlides = [
             </p>
           </div>
 
-        {/* TABS */}
-        <div className="shrink-0 border-b border-slate-100 bg-white px-5 pt-5 sm:px-8">
+          {/* TABS */}
+          <div className="border-b border-slate-100 px-5 pt-2 sm:px-10">
+            <div className="grid grid-cols-2 gap-3">
+              <button
+                type="button"
+                onClick={() => switchTab("company")}
+                className={tabButtonClass("company")}
+              >
+                <Building2 size={19} />
+                Company
+              </button>
 
-          <div className="grid grid-cols-2 gap-3">
+              <button
+                type="button"
+                onClick={() => switchTab("jobseeker")}
+                className={tabButtonClass("jobseeker")}
+              >
+                <UserRound size={19} />
+                Job Seeker
+              </button>
+            </div>
 
-            <button
-              type="button"
-              onClick={() => switchTab("company")}
-              className={`flex items-center justify-center gap-2 rounded-xl border px-3 py-3.5 text-sm font-bold transition-all ${
-                activeTab === "company"
-                  ? "border-[#0876ed] bg-[#0876ed] text-white shadow-md shadow-blue-100"
-                  : "border-slate-200 bg-white text-slate-600 hover:border-blue-300 hover:bg-blue-50"
-              }`}
-            >
-              <Building2 size={19} />
-              Company
-            </button>
-
-            <button
-              type="button"
-              onClick={() => switchTab("jobseeker")}
-              className={`flex items-center justify-center gap-2 rounded-xl border px-3 py-3.5 text-sm font-bold transition-all ${
-                activeTab === "jobseeker"
-                  ? "border-[#0876ed] bg-[#0876ed] text-white shadow-md shadow-blue-100"
-                  : "border-slate-200 bg-white text-slate-600 hover:border-blue-300 hover:bg-blue-50"
-              }`}
-            >
-              <UserRound size={19} />
-              Job Seeker
-            </button>
-
+            <p className="py-3 text-center text-xs text-slate-500">
+              {activeTab === "company"
+                ? "Register your company and share your project requirements."
+                : "Create your professional profile and showcase your skills."}
+            </p>
           </div>
 
-          <p className="py-3 text-center text-xs text-slate-500">
-            {activeTab === "company"
-              ? "Register your company and share your project requirements."
-              : "Create your professional profile and showcase your skills."}
-          </p>
-
-        </div>
-
-
-        {/* SCROLLABLE FORM CONTENT */}
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-6 sm:px-8">
+          {/*
+            Both forms stay mounted (the inactive one is just hidden) so that
+            typed values survive switching tabs.
+          */}
 
           {/* =====================================
               COMPANY REGISTRATION
           ====================================== */}
-          {activeTab === "company" && (
-
-           <form
-  action={companyAction}
-  className="space-y-5"
->
-
+          <form
+            ref={companyFormRef}
+            onSubmit={handleCompanySubmit}
+            className={activeTab === "company" ? "flex flex-1 flex-col" : "hidden"}
+          >
+            <div className="flex-1 space-y-5 px-5 py-6 sm:px-10">
               <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
                 <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-[#0876ed]">
                   <Building2 size={22} />
                 </div>
 
                 <div>
-                  <h3 className="font-bold text-[#071744]">
-                    Company Registration
-                  </h3>
+                  <h3 className="font-bold text-[#071744]">Company Registration</h3>
                   <p className="text-xs text-slate-500">
                     Tell us about your business and project.
                   </p>
                 </div>
               </div>
- {/* PROJECT DETAILS */}
+
+              {/* PROJECT DETAILS */}
               <div className="border-t border-slate-100 pt-5">
-
                 <div className="mb-4 flex items-center gap-2">
-                  <BriefcaseBusiness
-                    size={19}
-                    className="text-[#0876ed]"
-                  />
-
-                  <h3 className="font-bold text-[#071744]">
-                    Project Requirements
-                  </h3>
+                  <BriefcaseBusiness size={19} className="text-[#0876ed]" />
+                  <h3 className="font-bold text-[#071744]">Project Requirements</h3>
                 </div>
 
                 <div className="space-y-4">
-
-                  {/* <div>
-                    <label className={labelClass}>
-                      Project Title *
-                    </label>
-
-                    <input
-                      required
-                      name="projectTitle"
-                      placeholder="e.g. AI-powered CRM Development"
-                      className={inputClass}
-                    />
-                  </div> */}
-
                   <div>
-                    <label className={labelClass}>
-                      Project Details *
-                    </label>
-
+                    <label className={labelClass}>Project Details *</label>
                     <textarea
                       required
                       name="projectDescription"
@@ -780,10 +709,7 @@ const featureSlides = [
                   </div>
 
                   <div>
-                    <label className={labelClass}>
-                      Expert Skills Required *
-                    </label>
-
+                    <label className={labelClass}>Expert Skills Required *</label>
                     <textarea
                       required
                       name="expertSkillsRequired"
@@ -791,22 +717,17 @@ const featureSlides = [
                       placeholder="e.g. React, Next.js, Python, AI/ML, Node.js..."
                       className={`${inputClass} resize-none`}
                     />
-
                     <p className="mt-1.5 text-xs text-slate-400">
                       Mention the technical skills and expertise needed for your project.
                     </p>
                   </div>
-
                 </div>
               </div>
+
               {/* COMPANY DETAILS */}
               <div className="grid gap-4 sm:grid-cols-2">
-
                 <div>
-                  <label className={labelClass}>
-                    Company Name *
-                  </label>
-
+                  <label className={labelClass}>Company Name *</label>
                   <input
                     required
                     name="companyName"
@@ -815,24 +736,8 @@ const featureSlides = [
                   />
                 </div>
 
-                {/* <div>
-                  <label className={labelClass}>
-                    Contact Person *
-                  </label>
-
-                  <input
-                    required
-                    name="contactPerson"
-                    placeholder="Enter contact person name"
-                    className={inputClass}
-                  />
-                </div> */}
-
                 <div>
-                  <label className={labelClass}>
-                    Business Email *
-                  </label>
-
+                  <label className={labelClass}>Business Email *</label>
                   <input
                     required
                     type="email"
@@ -843,10 +748,7 @@ const featureSlides = [
                 </div>
 
                 <div>
-                  <label className={labelClass}>
-                    Phone Number *
-                  </label>
-
+                  <label className={labelClass}>Phone Number *</label>
                   <input
                     required
                     type="tel"
@@ -855,24 +757,16 @@ const featureSlides = [
                     className={inputClass}
                   />
                 </div>
-
               </div>
-
-             
 
               {/* PASSWORD */}
               <div className="border-t border-slate-100 pt-5">
-
-                <label className={labelClass}>
-                  Create Password *
-                </label>
-
+                <label className={labelClass}>Create Password *</label>
                 <div className="relative">
                   <LockKeyhole
                     size={17}
                     className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
                   />
-
                   <input
                     required
                     type="password"
@@ -882,91 +776,50 @@ const featureSlides = [
                     className={`${inputClass} pl-11`}
                   />
                 </div>
-
               </div>
+            </div>
 
-              {/* SUBMIT */}
+            {/* STICKY SUBMIT BAR */}
+            <div className="sticky bottom-0 z-20 border-t border-slate-100 bg-white/95 px-5 py-4 backdrop-blur sm:px-10">
+              <StatusMessage state={companyState} />
               <button
-  type="submit"
-  disabled={isCompanyPending}
-  className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#0876ed] px-5 py-3.5 text-sm font-bold text-white disabled:opacity-60"
->
-  {isCompanyPending ? "Submitting..." : "Register as Company"}
-</button>
-{companyState.message && (
-  <div
-    role={companyState.success ? "status" : "alert"}
-    aria-live="polite"
-    className={`rounded-xl border p-4 ${
-      companyState.success
-        ? "border-green-200 bg-green-50"
-        : "border-red-200 bg-red-50"
-    }`}
-  >
-    <p
-      className={`text-sm font-semibold ${
-        companyState.success ? "text-green-700" : "text-red-700"
-      }`}
-    >
-      {companyState.message}
-    </p>
-
-    {!companyState.success && companyState.errors && companyState.errors.length > 0 && (
-      <ul className="mt-2 list-disc space-y-1 pl-5">
-        {companyState.errors.map((error, index) => (
-          <li
-            key={`${error.field}-${index}`}
-            className="text-sm text-red-600"
-          >
-            <span className="font-semibold">{error.field}:</span> {error.message}
-          </li>
-        ))}
-      </ul>
-    )}
-  </div>
-)}
-            </form>
-          )}
+                type="submit"
+                disabled={isCompanyPending}
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#0876ed] px-5 py-3.5 text-sm font-bold text-white transition hover:bg-[#0663c9] disabled:opacity-60"
+              >
+                {isCompanyPending ? "Submitting..." : "Register as Company"}
+              </button>
+            </div>
+          </form>
 
           {/* =====================================
               JOB SEEKER REGISTRATION
           ====================================== */}
-          {activeTab === "jobseeker" && (
-
-           <form
-  action={jobSeekerAction}
-  className="space-y-5"
->
-
+          <form
+            ref={jobSeekerFormRef}
+            onSubmit={handleJobSeekerSubmit}
+            className={activeTab === "jobseeker" ? "flex flex-1 flex-col" : "hidden"}
+          >
+            <div className="flex-1 space-y-5 px-5 py-6 sm:px-10">
               <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
-
                 <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-[#0876ed]">
                   <UserRound size={22} />
                 </div>
 
                 <div>
-                  <h3 className="font-bold text-[#071744]">
-                    Job Seeker Registration
-                  </h3>
-
+                  <h3 className="font-bold text-[#071744]">Job Seeker Registration</h3>
                   <p className="text-xs text-slate-500">
                     Create your professional developer profile.
                   </p>
                 </div>
-
               </div>
 
               {/* PROFILE IMAGE */}
               <div>
-
-                <label className={labelClass}>
-                  Profile Image *
-                </label>
+                <label className={labelClass}>Profile Image *</label>
 
                 <div className="flex flex-col items-center gap-4 rounded-xl border border-dashed border-blue-200 bg-[#f7fbff] p-5 sm:flex-row">
-
                   <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-full border-4 border-white bg-blue-100 shadow-sm">
-
                     {imagePreview ? (
                       <img
                         src={imagePreview}
@@ -974,31 +827,22 @@ const featureSlides = [
                         className="h-full w-full object-cover"
                       />
                     ) : (
-                      <UserRound
-                        size={38}
-                        className="text-[#0876ed]"
-                      />
+                      <UserRound size={38} className="text-[#0876ed]" />
                     )}
-
                   </div>
 
                   <div className="text-center sm:text-left">
-
-                    <p className="font-bold text-[#071744]">
-                      Upload your profile picture
-                    </p>
-
+                    <p className="font-bold text-[#071744]">Upload your profile picture</p>
                     <p className="mt-1 text-xs text-slate-500">
-                      JPG, PNG or other image formats. Maximum 5 MB.
+                      JPG, PNG or WEBP. Maximum 5 MB.
                     </p>
 
                     <input
                       ref={imageRef}
                       type="file"
                       name="profileImage"
-                      accept="image/*"
+                      accept="image/jpeg,image/png,image/webp"
                       onChange={handleImageChange}
-                      
                       className="hidden"
                     />
 
@@ -1016,21 +860,14 @@ const featureSlides = [
                         {profileImage.name}
                       </p>
                     )}
-
                   </div>
-
                 </div>
-
               </div>
 
               {/* PERSONAL DETAILS */}
               <div className="grid gap-4 sm:grid-cols-2">
-
                 <div>
-                  <label className={labelClass}>
-                    Full Name *
-                  </label>
-
+                  <label className={labelClass}>Full Name *</label>
                   <input
                     required
                     name="fullName"
@@ -1040,10 +877,7 @@ const featureSlides = [
                 </div>
 
                 <div>
-                  <label className={labelClass}>
-                    Email Address *
-                  </label>
-
+                  <label className={labelClass}>Email Address *</label>
                   <input
                     required
                     type="email"
@@ -1054,10 +888,7 @@ const featureSlides = [
                 </div>
 
                 <div>
-                  <label className={labelClass}>
-                    Phone Number *
-                  </label>
-
+                  <label className={labelClass}>Phone Number *</label>
                   <input
                     required
                     type="tel"
@@ -1068,10 +899,7 @@ const featureSlides = [
                 </div>
 
                 <div>
-                  <label className={labelClass}>
-                    Qualification *
-                  </label>
-
+                  <label className={labelClass}>Qualification *</label>
                   <input
                     required
                     name="qualification"
@@ -1079,18 +907,12 @@ const featureSlides = [
                     className={inputClass}
                   />
                 </div>
-
               </div>
 
               {/* KNOWLEDGE LEVEL */}
               <div>
-
-                <label className={labelClass}>
-                  Knowledge Level *
-                </label>
-
+                <label className={labelClass}>Knowledge Level *</label>
                 <div className="relative">
-
                   <select
                     required
                     name="knowledgeLevel"
@@ -1100,45 +922,32 @@ const featureSlides = [
                     <option value="" disabled>
                       Select your knowledge level
                     </option>
-
                     <option value="Basic">Basic</option>
                     <option value="Intermediate">Intermediate</option>
                     <option value="Expert">Expert</option>
-
                   </select>
 
                   <ChevronDown
                     size={17}
                     className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-slate-400"
                   />
-
                 </div>
-
               </div>
 
               {/* SKILLS */}
               <div>
-
-                <label className={labelClass}>
-                  Technical Skills *
-                </label>
-
+                <label className={labelClass}>Technical Skills *</label>
                 <input
                   required
                   name="skills"
                   placeholder="e.g. React, Python, JavaScript, AI/ML"
                   className={inputClass}
                 />
-
               </div>
 
               {/* PROJECTS */}
               <div>
-
-                <label className={labelClass}>
-                  Projects *
-                </label>
-
+                <label className={labelClass}>Projects *</label>
                 <textarea
                   required
                   name="projects"
@@ -1146,41 +955,29 @@ const featureSlides = [
                   placeholder="Describe your projects, technologies used and your contributions..."
                   className={`${inputClass} resize-none`}
                 />
-
               </div>
 
               {/* RESUME UPLOAD */}
               <div>
-
-                <label className={labelClass}>
-                  Upload Resume *
-                </label>
+                <label className={labelClass}>Upload Resume *</label>
 
                 <div className="rounded-xl border border-dashed border-blue-200 bg-[#f7fbff] p-5">
-
                   <input
                     ref={resumeRef}
                     type="file"
                     name="resume"
                     accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                     onChange={handleResumeChange}
-                   
                     className="hidden"
                   />
 
                   <div className="flex flex-col items-center text-center">
-
                     <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-100 text-[#0876ed]">
                       <Upload size={23} />
                     </div>
 
-                    <p className="mt-3 text-sm font-bold text-[#071744]">
-                      Upload your resume
-                    </p>
-
-                    <p className="mt-1 text-xs text-slate-500">
-                      PDF, DOC or DOCX
-                    </p>
+                    <p className="mt-3 text-sm font-bold text-[#071744]">Upload your resume</p>
+                    <p className="mt-1 text-xs text-slate-500">PDF, DOC or DOCX</p>
 
                     <button
                       type="button"
@@ -1193,11 +990,7 @@ const featureSlides = [
 
                     {resume && (
                       <div className="mt-4 flex max-w-full items-center gap-2 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-left">
-
-                        <FileText
-                          size={18}
-                          className="shrink-0 text-green-600"
-                        />
+                        <FileText size={18} className="shrink-0 text-green-600" />
 
                         <span className="max-w-[230px] truncate text-xs font-semibold text-green-700">
                           {resume.name}
@@ -1216,23 +1009,15 @@ const featureSlides = [
                         >
                           <X size={16} />
                         </button>
-
                       </div>
                     )}
-
                   </div>
-
                 </div>
-
               </div>
 
               {/* DESCRIPTION */}
               <div>
-
-                <label className={labelClass}>
-                  About Yourself / Description *
-                </label>
-
+                <label className={labelClass}>About Yourself / Description *</label>
                 <textarea
                   required
                   name="description"
@@ -1240,23 +1025,16 @@ const featureSlides = [
                   placeholder="Tell us about yourself, your experience, interests and career goals..."
                   className={`${inputClass} resize-none`}
                 />
-
               </div>
 
               {/* PASSWORD */}
               <div>
-
-                <label className={labelClass}>
-                  Create Password *
-                </label>
-
+                <label className={labelClass}>Create Password *</label>
                 <div className="relative">
-
                   <LockKeyhole
                     size={17}
                     className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
                   />
-
                   <input
                     required
                     type="password"
@@ -1265,74 +1043,37 @@ const featureSlides = [
                     placeholder="Minimum 8 characters"
                     className={`${inputClass} pl-11`}
                   />
-
                 </div>
-
               </div>
+            </div>
 
-              {/* SUBMIT */}
-             <button
-  type="submit"
-  disabled={isJobSeekerPending}
-  className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#0876ed] px-5 py-3.5 text-sm font-bold text-white disabled:opacity-60"
->
-  {isJobSeekerPending
-    ? "Submitting..."
-    : "Register as Job Seeker"}
-</button>
+            {/* STICKY SUBMIT BAR */}
+            <div className="sticky bottom-0 z-20 border-t border-slate-100 bg-white/95 px-5 py-4 backdrop-blur sm:px-10">
+              <StatusMessage state={jobSeekerState} />
+              <button
+                type="submit"
+                disabled={isJobSeekerPending}
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#0876ed] px-5 py-3.5 text-sm font-bold text-white transition hover:bg-[#0663c9] disabled:opacity-60"
+              >
+                {isJobSeekerPending ? "Submitting..." : "Register as Job Seeker"}
+              </button>
+            </div>
+          </form>
 
-{jobSeekerState.message && (
-  <div
-    role={jobSeekerState.success ? "status" : "alert"}
-    aria-live="polite"
-    className={`rounded-xl border p-4 ${
-      jobSeekerState.success
-        ? "border-green-200 bg-green-50"
-        : "border-red-200 bg-red-50"
-    }`}
-  >
-    <p
-      className={`text-sm font-semibold ${
-        jobSeekerState.success ? "text-green-700" : "text-red-700"
-      }`}
-    >
-      {jobSeekerState.message}
-    </p>
-
-    {!jobSeekerState.success && jobSeekerState.errors && jobSeekerState.errors.length > 0 && (
-      <ul className="mt-2 list-disc space-y-1 pl-5">
-        {jobSeekerState.errors.map((error, index) => (
-          <li
-            key={`${error.field}-${index}`}
-            className="text-sm text-red-600"
-          >
-            <span className="font-semibold">{error.field}:</span> {error.message}
-          </li>
-        ))}
-      </ul>
-    )}
-  </div>
-)}
-
-            </form>
-          )}
-
-        </div>
-
-
-
-          {/* Fixed footer */}
-          <div className="shrink-0 border-t border-slate-100 bg-white px-5 py-4 text-center sm:px-8">
+          {/* Footer (scrolls with the form) */}
+          <div className="border-t border-slate-100 bg-white px-5 py-4 text-center sm:px-10">
             <p className="text-xs text-slate-500">
-              Already have an account? <Link href="/login" className="font-bold text-[#0876ed] hover:underline">Sign In</Link>
+              Already have an account?{" "}
+              <Link href="/login" className="font-bold text-[#0876ed] hover:underline">
+                Sign In
+              </Link>
             </p>
             <p className="mt-2 text-[10px] text-slate-400">
               © {new Date().getFullYear()} AI WorksForce. All rights reserved.
             </p>
           </div>
-        </section>
-      </div>
+        </div>
+      </section>
     </main>
   );
 }
-

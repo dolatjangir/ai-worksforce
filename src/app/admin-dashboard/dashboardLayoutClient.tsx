@@ -71,7 +71,7 @@ export default function DashboardLayoutClient({
       icon: UsersRound,
     },
    
- {
+    {
       path: "/admin-dashboard/jobs",
       label: "Jobs Management",
       icon: BriefcaseBusiness,

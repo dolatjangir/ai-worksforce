@@ -30,15 +30,15 @@ export default function ExpertDevelopersClient({ developers }: Props) {
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
             <span className="text-sm font-bold uppercase tracking-wider text-[#0876ed]">
-              Our Talent
+              Our Candidates
             </span>
 
             <h2 className="mt-2 text-3xl font-extrabold text-[#071744]">
-              Meet Our Developers
+              Meet Our Candidates
             </h2>
 
             <p className="mt-2 text-slate-500">
-              Explore skilled developers ready to work on your projects.
+             Get to know talented students who have applied do be part of AI WorksForce.
             </p>
           </div>
 
@@ -46,7 +46,7 @@ export default function ExpertDevelopersClient({ developers }: Props) {
             href="/developers"
             className="inline-flex items-center gap-2 rounded-lg bg-[#0876ed] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#0668d5]"
           >
-            View All Developers
+            View All Canidates
             <ArrowRight size={18} />
           </Link>
         </div>
@@ -54,7 +54,7 @@ export default function ExpertDevelopersClient({ developers }: Props) {
         {/* Developer Grid */}
         {developers.length === 0 ? (
           <div className="rounded-xl border border-slate-200 bg-white py-12 text-center text-slate-500">
-            No developers available right now.
+            No candidates available right now.
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 lg:gap-5 xl:grid-cols-5">

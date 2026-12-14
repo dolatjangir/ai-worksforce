@@ -230,10 +230,10 @@ async function jobSeekerRegisterAction(
 
     return {
       success: true,
-      message: result.message || "Jobseeker registered successfully!",
+      message: result.message || "Candidate registered successfully!",
     };
   } catch (error) {
-    console.error("JOBSEEKER REGISTRATION ERROR:", error);
+    console.error("CANDIDATE REGISTRATION ERROR:", error);
 
     return {
       success: false,
@@ -701,7 +701,7 @@ export default function RegisterPage() {
                 className={tabButtonClass("jobseeker")}
               >
                 <UserRound size={19} />
-                Job Seeker
+                Candidate
               </button>
             </div>
 
@@ -857,7 +857,7 @@ export default function RegisterPage() {
                 </div>
 
                 <div>
-                  <h3 className="font-bold text-[#071744]">Job Seeker Registration</h3>
+                  <h3 className="font-bold text-[#071744]">Candidate Registration</h3>
                   <p className="text-xs text-slate-500">
                     Create your professional developer profile.
                   </p>

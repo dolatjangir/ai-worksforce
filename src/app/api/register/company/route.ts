@@ -106,6 +106,7 @@ export async function POST(req: NextRequest) {
         contactPerson,
         email: normalizedEmail,
         phone,
+        isActive: true,
         projectTitle,
         projectDescription,
         expertSkillsRequired,

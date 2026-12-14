@@ -23,6 +23,7 @@ type LoginAccount = {
 async function findAccountByEmail(
   email: string
 ): Promise<LoginAccount | null> {
+   email = email.trim().toLowerCase();
   const admin = await prisma.adminUser.findUnique({
     where: { email },
     select: {

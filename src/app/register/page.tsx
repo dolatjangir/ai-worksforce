@@ -16,6 +16,7 @@ import {
   ShieldCheck, Zap, TrendingUp,
 } from "lucide-react";
 import Link from "next/link";
+import { signIn } from "next-auth/react";
 
 type TabType = "company" | "jobseeker";
 
@@ -74,6 +75,27 @@ async function companyRegisterAction(
         errors: Array.isArray(result.errors) ? result.errors : [],
       };
     }
+
+    // Registration succeeded. Sign the user in with the same credentials.
+    const email = String(formData.get("email") || "").trim().toLowerCase();
+    const password = String(formData.get("password") || "");
+
+    const loginResult = await signIn("credentials", {
+      email,
+      password,
+      redirect: false,
+    });
+
+    if (!loginResult?.ok) {
+      return {
+        success: false,
+        message:
+          "Your company account was created, but automatic login failed. Please sign in from the login page.",
+      };
+    }
+
+    // Change this path if your company dashboard uses a different route.
+    window.location.assign("/client-dashboard/company");
 
     return {
       success: true,
@@ -177,10 +199,38 @@ async function jobSeekerRegisterAction(
 
     const result = await response.json();
 
+    if (!response.ok || !result.success) {
+      return {
+        success: false,
+        message: result.message || "Jobseeker registration failed.",
+        errors: Array.isArray(result.errors) ? result.errors : [],
+      };
+    }
+
+    // Registration succeeded. Sign the user in with the same credentials.
+    const email = String(formData.get("email") || "").trim().toLowerCase();
+    const password = String(formData.get("password") || "");
+
+    const loginResult = await signIn("credentials", {
+      email,
+      password,
+      redirect: false,
+    });
+
+    if (!loginResult?.ok) {
+      return {
+        success: false,
+        message:
+          "Your account was created, but automatic login failed. Please sign in from the login page.",
+      };
+    }
+
+    // Change this path if your jobseeker dashboard uses a different route.
+    window.location.assign("/client-dashboard/jobseeker");
+
     return {
-      success: response.ok && result.success,
-      message: result.message || "Registration failed.",
-      errors: Array.isArray(result.errors) ? result.errors : [],
+      success: true,
+      message: result.message || "Jobseeker registered successfully!",
     };
   } catch (error) {
     console.error("JOBSEEKER REGISTRATION ERROR:", error);

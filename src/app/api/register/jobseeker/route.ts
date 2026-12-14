@@ -395,6 +395,7 @@ export async function POST(request: NextRequest) {
         description,
         passwordHash,
         profileImage,
+         isActive: true,
 
         // Resume information
         resume: resumeViewLink,

@@ -1,7 +1,7 @@
 
 import Link from "next/link";
 import { auth } from "@/auth";
-import prisma from "../../../../lib/prisma";
+import  { prisma }  from "../../../../lib/prisma";
 import { redirect } from "next/navigation";
 
 type Props = {

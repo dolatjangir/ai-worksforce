@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { auth } from "@/auth";
-import prisma from "../../../../../../lib/prisma";
+import  { prisma }  from "../../../../../../lib/prisma";
 import JobForm from "../../JobForm";
 
 type Props = {

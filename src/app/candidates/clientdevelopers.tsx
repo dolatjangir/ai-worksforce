@@ -512,7 +512,7 @@ export default function DevelopersPage() {
 
               <Link
                 key={developer.id}
-                href={`/developers/${developer.id}`}
+                href={`/candidates/${developer.id}`}
                 className="group overflow-hidden rounded-xl border border-slate-200 bg-white transition-all duration-300 hover:-translate-y-1 hover:border-[#0876ed] hover:shadow-xl"
               >
 

@@ -109,7 +109,7 @@ export default async function DeveloperProfilePage({
         <div className="mx-auto max-w-6xl">
 
           <Link
-            href="/developers"
+            href="/candidates"
             className="mb-8 inline-flex items-center gap-2 text-sm font-semibold text-blue-300 transition hover:text-white"
           >
             <ArrowLeft size={18} />
@@ -503,7 +503,7 @@ export default async function DeveloperProfilePage({
               </p>
 
               <Link
-                href="/developers"
+                href="/candidates"
                 className="mt-5 flex items-center justify-center gap-2 rounded-lg bg-[#0876ed] px-4 py-3 text-sm font-bold text-white transition hover:bg-blue-600"
               >
                 Explore More Candidates

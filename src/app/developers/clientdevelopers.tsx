@@ -524,7 +524,7 @@ export default function DevelopersPage() {
                       src={developer.image}
                       alt={developer.name}
                       loading="lazy"
-                      className="h-full w-full object-cover object-center transition duration-500 group-hover:scale-105"
+                      className="h-full w-full object-contain object-center transition duration-500 group-hover:scale-105"
                     />
                   ) : (
                     <div className="flex h-full items-center justify-center bg-gradient-to-br from-blue-50 to-blue-100 text-4xl font-extrabold text-[#0876ed]">
@@ -535,7 +535,7 @@ export default function DevelopersPage() {
                 </div>
 
                 {/* DETAILS */}
-                <div className="p-4">
+                <div className="p-3">
 
                   <h3 className="truncate text-base font-extrabold text-[#071744]">
                     {developer.name}
@@ -549,7 +549,7 @@ export default function DevelopersPage() {
                   </p>
 
                   {/* KNOWLEDGE LEVEL */}
-                  <div className="mt-3 flex items-center gap-2 text-xs text-slate-500">
+                  <div className="mt-2 flex items-center gap-2 text-xs text-slate-500">
 
                     <BriefcaseBusiness size={14} />
 
@@ -560,12 +560,12 @@ export default function DevelopersPage() {
                   </div>
 
                   {/* DESCRIPTION */}
-                  <p className="mt-3 line-clamp-2 min-h-10 text-xs leading-5 text-slate-500">
+                  <p className="mt-2 line-clamp-2 min-h-10 text-xs leading-5 text-slate-500">
                     {developer.description || "No profile description available."}
                   </p>
 
                   {/* SKILLS */}
-                  <div className="mt-4 flex min-h-12 flex-wrap content-start gap-1.5">
+                  <div className="mt-3 flex min-h-12 flex-wrap content-start gap-1.5">
 
                     {developer.skills.slice(0, 3).map((skill) => (
 

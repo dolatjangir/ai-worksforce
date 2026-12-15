@@ -123,49 +123,35 @@ async function jobSeekerRegisterAction(
     const profileImage = formData.get("profileImage");
     const resume = formData.get("resume");
 
-    // Validate profile image
-    if (!(profileImage instanceof File) || profileImage.size === 0) {
-      return { success: false, message: "Please select a profile image." };
+    let profileImageUrl = "";
+
+    // Upload profile image only if user selects one
+    if (profileImage instanceof File && profileImage.size > 0) {
+      const imageFormData = new FormData();
+      imageFormData.append("file", profileImage);
+
+      const imageResponse = await fetch("/api/upload/profile-image", {
+        method: "POST",
+        body: imageFormData,
+      });
+
+      const imageResult = await imageResponse.json();
+
+      if (!imageResponse.ok || !imageResult.success || !imageResult.imageUrl) {
+        return {
+          success: false,
+          message: imageResult.message || "Profile image upload failed.",
+        };
+      }
+
+      profileImageUrl = imageResult.imageUrl;
     }
 
-    // Validate resume
-    if (!(resume instanceof File) || resume.size === 0) {
-      return { success: false, message: "Please select your resume." };
-    }
-
-    // --------------------------------
-    // UPLOAD IMAGE TO SERVER API
-    // --------------------------------
-
-    const imageFormData = new FormData();
-    imageFormData.append("file", profileImage);
-
-    const imageResponse = await fetch("/api/upload/profile-image", {
-      method: "POST",
-      body: imageFormData,
-    });
-
-    const imageResult = await imageResponse.json();
-
-    if (!imageResponse.ok || !imageResult.success || !imageResult.imageUrl) {
-      console.error("Cloudinary upload failed:", imageResult);
-
-      return {
-        success: false,
-        message: imageResult.message || "Profile image upload failed.",
-      };
-    }
-
-    const profileImageUrl: string = imageResult.imageUrl;
-
-    // --------------------------------
-    // PREPARE JOBSEEKER REGISTRATION
-    // --------------------------------
-
+    // Prepare registration data
     const registrationData = new FormData();
 
     for (const [key, value] of formData.entries()) {
-      if (key === "profileImage") {
+      if (key === "profileImage" || key === "resume") {
         continue;
       }
 
@@ -177,7 +163,9 @@ async function jobSeekerRegisterAction(
 
         registrationData.append("skills", JSON.stringify(skills));
       } else if (key === "projects" && typeof value === "string") {
-        const projects = value.trim() ? [{ description: value.trim() }] : [];
+        const projects = value.trim()
+          ? [{ description: value.trim() }]
+          : [];
 
         registrationData.append("projects", JSON.stringify(projects));
       } else {
@@ -185,62 +173,18 @@ async function jobSeekerRegisterAction(
       }
     }
 
-    // Add Cloudinary URL instead of original image file
-    registrationData.append("profileImage", profileImageUrl);
-
-    // --------------------------------
-    // CALL JOBSEEKER REGISTRATION API
-    // --------------------------------
-
-    const response = await fetch("/api/register/jobseeker", {
-      method: "POST",
-      body: registrationData,
-    });
-
-    const result = await response.json();
-
-    if (!response.ok || !result.success) {
-      return {
-        success: false,
-        message: result.message || "Jobseeker registration failed.",
-        errors: Array.isArray(result.errors) ? result.errors : [],
-      };
+    // Add profile image only when uploaded
+    if (profileImageUrl) {
+      registrationData.append("profileImage", profileImageUrl);
     }
 
-    // Registration succeeded. Sign the user in with the same credentials.
-    const email = String(formData.get("email") || "").trim().toLowerCase();
-    const password = String(formData.get("password") || "");
-
-    const loginResult = await signIn("credentials", {
-      email,
-      password,
-      redirect: false,
-    });
-
-    if (!loginResult?.ok) {
-      return {
-        success: false,
-        message:
-          "Your account was created, but automatic login failed. Please sign in from the login page.",
-      };
+    // Add resume only when uploaded
+    if (resume instanceof File && resume.size > 0) {
+      registrationData.append("resume", resume);
     }
 
-    // Change this path if your jobseeker dashboard uses a different route.
-    window.location.assign("/client-dashboard/jobseeker");
-
-    return {
-      success: true,
-      message: result.message || "Candidate registered successfully!",
-    };
-  } catch (error) {
-    console.error("CANDIDATE REGISTRATION ERROR:", error);
-
-    return {
-      success: false,
-      message: "Something went wrong. Please try again.",
-    };
-  }
-}
+    // Continue with your existing API request,
+    // response handling and automatic login code.
 
 // ==========================================
 // STATUS MESSAGE (shown above the sticky submit button)
@@ -964,7 +908,7 @@ export default function RegisterPage() {
                 <label className={labelClass}>Knowledge Level *</label>
                 <div className="relative">
                   <select
-                    required
+                   
                     name="knowledgeLevel"
                     defaultValue=""
                     className={`${inputClass} appearance-none pr-10`}
@@ -988,7 +932,7 @@ export default function RegisterPage() {
               <div>
                 <label className={labelClass}>Technical Skills *</label>
                 <input
-                  required
+                 
                   name="skills"
                   placeholder="e.g. React, Python, JavaScript, AI/ML"
                   className={inputClass}
@@ -999,7 +943,7 @@ export default function RegisterPage() {
               <div>
                 <label className={labelClass}>Projects *</label>
                 <textarea
-                  required
+                 
                   name="projects"
                   rows={3}
                   placeholder="Describe your projects, technologies used and your contributions..."
@@ -1069,7 +1013,7 @@ export default function RegisterPage() {
               <div>
                 <label className={labelClass}>About Yourself / Description *</label>
                 <textarea
-                  required
+                 
                   name="description"
                   rows={4}
                   placeholder="Tell us about yourself, your experience, interests and career goals..."

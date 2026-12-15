@@ -27,18 +27,29 @@ const MIME_BY_EXTENSION: Record<string, string> = {
   docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
 };
 
+// -----------------------------------------
+// VALIDATION SCHEMA
+// -----------------------------------------
+
 const jobseekerSchema = z.object({
+  // Required fields
   fullName: z.string().trim().min(2).max(160),
   email: z.string().trim().email().max(254),
   phone: z.string().trim().min(7).max(30),
   qualification: z.string().trim().min(2).max(200),
-  knowledgeLevel: z.string().trim().min(2).max(100),
+  password: z.string().min(8).max(72),
+
+  // Optional fields
+  knowledgeLevel: z.string().trim().max(100).default(""),
   skills: z.array(z.string().trim().min(1)).default([]),
   projects: z.array(z.unknown()).default([]),
   description: z.string().trim().max(5000).default(""),
-  password: z.string().min(8).max(72),
-  profileImage: z.string().url(),
+  profileImage: z.string().url().nullable().default(null),
 });
+
+// -----------------------------------------
+// HELPER FUNCTIONS
+// -----------------------------------------
 
 function textValue(
   value: FormDataEntryValue | null,
@@ -131,6 +142,10 @@ function parseJsonArray(
   }
 }
 
+// -----------------------------------------
+// POST: JOBSEEKER REGISTRATION
+// -----------------------------------------
+
 export async function POST(request: NextRequest) {
   let uploadedFileId: string | null = null;
 
@@ -155,20 +170,24 @@ export async function POST(request: NextRequest) {
     }
 
     const body = {
+      // Required fields
       fullName: textValue(formData.get("fullName"), 160),
       email: textValue(formData.get("email"), 254).toLowerCase(),
       phone: textValue(formData.get("phone"), 30),
       qualification: textValue(formData.get("qualification"), 200),
+
+      // Optional fields
       knowledgeLevel: textValue(formData.get("knowledgeLevel"), 100),
       skills,
       projects,
       description: textValue(formData.get("description"), 5000),
 
-      // Preserve password exactly; do not trim it.
+      // Password must not be trimmed
       password: formData.get("password"),
 
-      // Already uploaded to Cloudinary by frontend.
-      profileImage: textValue(formData.get("profileImage"), 500),
+      // Optional profile image
+      profileImage:
+        textValue(formData.get("profileImage"), 500) || null,
     };
 
     // -----------------------------------------
@@ -204,91 +223,120 @@ export async function POST(request: NextRequest) {
       profileImage,
     } = validation.data;
 
-    // Only accept HTTPS Cloudinary image URLs.
-    const imageUrl = new URL(profileImage);
+    // -----------------------------------------
+    // 3. OPTIONAL PROFILE IMAGE VALIDATION
+    // -----------------------------------------
 
-    if (
-      imageUrl.protocol !== "https:" ||
-      imageUrl.hostname !== "res.cloudinary.com"
-    ) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: "Please provide a valid Cloudinary profile image.",
-        },
-        { status: 400 }
-      );
+    if (profileImage) {
+      let imageUrl: URL;
+
+      try {
+        imageUrl = new URL(profileImage);
+      } catch {
+        return NextResponse.json(
+          {
+            success: false,
+            message: "Please provide a valid Cloudinary profile image.",
+          },
+          { status: 400 }
+        );
+      }
+
+      if (
+        imageUrl.protocol !== "https:" ||
+        imageUrl.hostname !== "res.cloudinary.com"
+      ) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: "Please provide a valid Cloudinary profile image.",
+          },
+          { status: 400 }
+        );
+      }
     }
 
     // -----------------------------------------
-    // 3. EXTRACT AND VALIDATE RESUME
+    // 4. OPTIONAL RESUME VALIDATION
     // -----------------------------------------
 
-    const resume = formData.get("resume");
+    const resumeEntry = formData.get("resume");
 
-    if (!(resume instanceof File) || resume.size === 0) {
+    let resume: File | null = null;
+    let resumeBytes: Uint8Array | null = null;
+    let resumeMimeType: string | null = null;
+    let resumeName: string | null = null;
+    let resumeSize: number | null = null;
+    let resumeViewLink: string | null = null;
+
+    // An empty file input is treated as no resume.
+    if (resumeEntry instanceof File && resumeEntry.size > 0) {
+      resume = resumeEntry;
+    } else if (resumeEntry !== null && typeof resumeEntry === "string" && resumeEntry !== "") {
       return NextResponse.json(
         {
           success: false,
-          message: "Please upload your resume.",
+          message: "Invalid resume file.",
         },
         { status: 400 }
       );
     }
 
-    if (resume.size > MAX_FILE_SIZE) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: "Resume must be 5MB or smaller.",
-        },
-        { status: 400 }
+    if (resume) {
+      if (resume.size > MAX_FILE_SIZE) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: "Resume must be 5MB or smaller.",
+          },
+          { status: 400 }
+        );
+      }
+
+      const extension = getExtension(resume.name);
+
+      if (!ALLOWED_EXTENSIONS.has(extension)) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: "Only PDF, DOC and DOCX files are allowed.",
+          },
+          { status: 400 }
+        );
+      }
+
+      if (resume.type && !ALLOWED_MIME_TYPES.has(resume.type)) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: "The uploaded resume file type is not supported.",
+          },
+          { status: 400 }
+        );
+      }
+
+      resumeMimeType = MIME_BY_EXTENSION[extension];
+
+      resumeBytes = new Uint8Array(
+        await resume.arrayBuffer()
       );
-    }
 
-    const extension = getExtension(resume.name);
+      if (!hasValidFileSignature(resumeBytes, extension)) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: "The uploaded file is not a valid document.",
+          },
+          { status: 400 }
+        );
+      }
 
-    if (!ALLOWED_EXTENSIONS.has(extension)) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: "Only PDF, DOC and DOCX files are allowed.",
-        },
-        { status: 400 }
-      );
-    }
-
-    if (
-      resume.type &&
-      !ALLOWED_MIME_TYPES.has(resume.type)
-    ) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: "The uploaded resume file type is not supported.",
-        },
-        { status: 400 }
-      );
-    }
-
-    const resumeMimeType = MIME_BY_EXTENSION[extension];
-
-    const resumeBytes = new Uint8Array(
-      await resume.arrayBuffer()
-    );
-
-    if (!hasValidFileSignature(resumeBytes, extension)) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: "The uploaded file is not a valid document.",
-        },
-        { status: 400 }
-      );
+      resumeName = sanitizeFilename(resume.name);
+      resumeSize = resume.size;
     }
 
     // -----------------------------------------
-    // 4. CHECK DUPLICATE EMAIL
+    // 5. CHECK DUPLICATE EMAIL
     // -----------------------------------------
 
     const [
@@ -323,86 +371,90 @@ export async function POST(request: NextRequest) {
     }
 
     // -----------------------------------------
-    // 5. GOOGLE DRIVE UPLOAD
+    // 6. OPTIONAL GOOGLE DRIVE RESUME UPLOAD
     // -----------------------------------------
 
-    const folderId = process.env.GOOGLE_DRIVE_FOLDER_ID;
+    if (resume && resumeBytes && resumeMimeType && resumeName) {
+      const folderId = process.env.GOOGLE_DRIVE_FOLDER_ID;
 
-    if (!folderId) {
-      throw new Error("GOOGLE_DRIVE_FOLDER_ID is not configured.");
+      if (!folderId) {
+        throw new Error("GOOGLE_DRIVE_FOLDER_ID is not configured.");
+      }
+
+      const drive = getGoogleDrive();
+
+      const driveFilename =
+        `${new Date().getFullYear()}-${crypto.randomUUID()}-${resumeName}`;
+
+      const fileBuffer = Buffer.from(resumeBytes);
+
+      const driveResponse = await drive.files.create({
+        supportsAllDrives: true,
+
+        requestBody: {
+          name: driveFilename,
+          parents: [folderId],
+          description:
+            `AI WorksForce Jobseeker Resume | Name: ${fullName} | Email: ${email}`,
+        },
+
+        media: {
+          mimeType: resumeMimeType,
+          body: Readable.from(fileBuffer),
+        },
+
+        fields: "id,name,mimeType,size,webViewLink",
+      });
+
+      const driveFile = driveResponse.data;
+
+      if (!driveFile.id) {
+        throw new Error("Google Drive resume upload failed.");
+      }
+
+      uploadedFileId = driveFile.id;
+
+      resumeViewLink =
+        driveFile.webViewLink ??
+        `https://drive.google.com/file/d/${driveFile.id}/view`;
     }
-
-    const drive = getGoogleDrive();
-
-    const safeFilename = sanitizeFilename(resume.name);
-
-    const driveFilename =
-      `${new Date().getFullYear()}-${crypto.randomUUID()}-${safeFilename}`;
-
-    const fileBuffer = Buffer.from(resumeBytes);
-
-    const driveResponse = await drive.files.create({
-      supportsAllDrives: true,
-
-      requestBody: {
-        name: driveFilename,
-        parents: [folderId],
-        description:
-          `AI WorksForce Jobseeker Resume | Name: ${fullName} | Email: ${email}`,
-      },
-
-      media: {
-        mimeType: resumeMimeType,
-        body: Readable.from(fileBuffer),
-      },
-
-      fields: "id,name,mimeType,size,webViewLink",
-    });
-
-    const driveFile = driveResponse.data;
-
-    if (!driveFile.id) {
-      throw new Error("Google Drive resume upload failed.");
-    }
-
-    uploadedFileId = driveFile.id;
-
-    const resumeViewLink =
-      driveFile.webViewLink ??
-      `https://drive.google.com/file/d/${driveFile.id}/view`;
 
     // -----------------------------------------
-    // 6. HASH PASSWORD
+    // 7. HASH PASSWORD
     // -----------------------------------------
 
     const passwordHash = await bcrypt.hash(password, 12);
 
     // -----------------------------------------
-    // 7. SAVE JOBSEEKER IN MYSQL
+    // 8. SAVE JOBSEEKER IN MYSQL
     // -----------------------------------------
 
     const jobseeker = await prisma.jobseeker.create({
       data: {
+        // Required fields
         fullName,
         email,
         phone,
         qualification,
-        knowledgeLevel,
+        passwordHash,
 
+        // Optional fields
+        knowledgeLevel,
         skills: validatedSkills as Prisma.InputJsonValue,
         projects: validatedProjects as Prisma.InputJsonValue,
-
         description,
-        passwordHash,
-        profileImage,
-         isActive: true,
 
-        // Resume information
+        // Optional profile image
+        profileImage,
+
+        isActive: true,
+
+        // Optional resume information
         resume: resumeViewLink,
-        resumeDriveId: driveFile.id,
-        resumeName: resume.name,
+        resumeDriveId: uploadedFileId,
+        resumeName,
         resumeMimeType,
-        resumeSize: resume.size,
+        resumeSize,
         resumeViewLink,
       },
 
@@ -433,7 +485,7 @@ export async function POST(request: NextRequest) {
     });
 
     // -----------------------------------------
-    // 8. SUCCESS RESPONSE
+    // 9. SUCCESS RESPONSE
     // -----------------------------------------
 
     return NextResponse.json(
@@ -450,11 +502,12 @@ export async function POST(request: NextRequest) {
         },
       }
     );
+
   } catch (error) {
     console.error("JOBSEEKER_REGISTRATION_ERROR:", error);
 
     // -----------------------------------------
-    // 9. CLEANUP GOOGLE DRIVE FILE ON FAILURE
+    // 10. CLEANUP GOOGLE DRIVE FILE ON FAILURE
     // -----------------------------------------
 
     if (uploadedFileId) {
@@ -473,7 +526,7 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // Handle duplicate-email race condition.
+    // Handle duplicate email race condition.
     if (
       error instanceof Prisma.PrismaClientKnownRequestError &&
       error.code === "P2002"

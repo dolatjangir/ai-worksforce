@@ -180,7 +180,7 @@ export default function DevelopersPage() {
     <main className="min-h-screen bg-[#f7faff]">
 
       {/* COMPACT HERO SECTION */}
-      <section className="flex min-h-[10vh] items-center bg-transparent px-5 py-5">
+      <section className="flex min-h-[10vh] items-center bg-transparent px-5 py-10">
         <div className="mx-auto w-full max-w-[1600px] text-center">
           <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#0876ed]">
             Our Talent Network

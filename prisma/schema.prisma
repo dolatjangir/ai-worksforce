@@ -85,30 +85,35 @@ enum JobStatus {
   CLOSED
 }
 
+
 model Jobseeker {
   id String @id @default(cuid())
 
+  // Required registration fields
   fullName     String @db.VarChar(160)
   email        String @unique @db.VarChar(254)
   phone        String @db.VarChar(30)
   passwordHash String @db.VarChar(255)
+  qualification String @db.VarChar(200)
 
+  // Optional profile information
   profileImage   String? @db.VarChar(500)
-  qualification  String  @db.VarChar(200)
-  knowledgeLevel String  @db.VarChar(100)
+  knowledgeLevel String? @db.VarChar(100)
 
   skills   Json?
   projects Json?
 
-  // Resume information
+  // Optional resume information
   resume         String? @db.VarChar(500)
   resumeDriveId  String? @db.VarChar(255)
   resumeName     String? @db.VarChar(255)
   resumeMimeType String? @db.VarChar(100)
   resumeSize     Int?
   resumeViewLink String? @db.Text
+
   description String? @db.Text
 
+  // Account information
   isActive Boolean  @default(true)
   role     UserRole @default(JOBSEEKER)
 
@@ -118,6 +123,7 @@ model Jobseeker {
   @@index([isActive])
   @@index([createdAt])
 }
+
 
 model SocialAccount {
   id     String @id @default(cuid())

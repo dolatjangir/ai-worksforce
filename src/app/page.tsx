@@ -1,18 +1,14 @@
+
 import Home from "@/components/home";
 import { generateSEOMetadata } from "../../lib/seometadata";
 import { getPageBlogs } from "../../lib/blogs";
 import { prisma } from "../../lib/prisma";
 import RelatedBlogs from "@/components/related-blogs";
-import SchemaMarkup from "@/components/seo/schema-markup";
-
 
 export const generateMetadata = generateSEOMetadata;
 
-
-
-
-export default async function Page(){
-    const [blogs, jobseekers] = await Promise.all([
+export default async function Page() {
+  const [blogs, jobseekers] = await Promise.all([
     getPageBlogs("home"),
 
     prisma.jobseeker.findMany({
@@ -41,19 +37,24 @@ export default async function Page(){
     name: jobseeker.fullName,
     image: jobseeker.profileImage || "/default-avatar.png",
     role: jobseeker.qualification,
-    knowledgeLevel: jobseeker.knowledgeLevel,
-    description: jobseeker.description || "No description available.",
+
+    // Handle nullable Prisma fields
+    knowledgeLevel: jobseeker.knowledgeLevel ?? "",
+
+    description:
+      jobseeker.description || "No description available.",
+
     skills: Array.isArray(jobseeker.skills)
       ? jobseeker.skills.filter(
           (skill): skill is string => typeof skill === "string"
         )
       : [],
   }));
-  return(
-    <>
 
-    <Home developers={developers}/>
-        <RelatedBlogs blogs={blogs} />
-        </>
-  )
+  return (
+    <>
+      <Home developers={developers} />
+      <RelatedBlogs blogs={blogs} />
+    </>
+  );
 }

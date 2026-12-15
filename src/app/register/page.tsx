@@ -747,7 +747,7 @@ export default function RegisterPage() {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <Link
                 href="/"
-                className="relative block aspect-[460/92] w-44 shrink-0 overflow-hidden sm:w-52"
+                className="relative block aspect-[460/92] w-64 shrink-0 overflow-hidden sm:w-[390px]"
               >
                 <img
                   src="/aiworksforce-logo.png"
@@ -932,232 +932,224 @@ export default function RegisterPage() {
             onSubmit={handleJobSeekerSubmit}
             className={activeTab === "jobseeker" ? "flex flex-1 flex-col" : "hidden"}
           >
-            <div className="flex-1 space-y-4 px-5 py-6 sm:px-8 lg:px-10">
-              {/* ROW 1: FULL NAME & EMAIL */}
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label className={labelClass}>Full Name *</label>
-                  <input
-                    required
-                    name="fullName"
-                    placeholder="Enter your full name"
-                    className={inputClass}
-                  />
-                </div>
+            <div className="grid flex-1 gap-4 px-5 py-6 sm:grid-cols-2 sm:px-8 lg:px-10">
+              {/* PROFILE IMAGE (Full Row Expanded Area) */}
+              <div className="sm:col-span-2">
+                <label className={labelClass}>Profile Image *</label>
 
-                <div>
-                  <label className={labelClass}>Email Address *</label>
-                  <input
-                    required
-                    type="email"
-                    name="email"
-                    placeholder="you@example.com"
-                    className={inputClass}
-                  />
-                </div>
-              </div>
+                <div className="flex flex-col items-center gap-4 rounded-xl border border-dashed border-blue-200 bg-[#f7fbff] p-5 sm:flex-row">
+                  <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border-4 border-white bg-blue-100 shadow-sm">
+                    {imagePreview ? (
+                      <img
+                        src={imagePreview}
+                        alt="Profile preview"
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <UserRound size={32} className="text-[#0876ed]" />
+                    )}
+                  </div>
 
-              {/* ROW 2: PROFILE IMAGE & RESUME UPLOAD (Prominent Side-by-Side Dropzones) */}
-              <div className="grid gap-4 sm:grid-cols-2">
-                {/* Profile Image Card */}
-                <div className="flex flex-col">
-                  <label className={labelClass}>Profile Image *</label>
-                  <div className="flex min-h-[122px] flex-1 items-center gap-4 rounded-xl border border-dashed border-blue-200 bg-[#f7fbff] p-4">
-                    <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-white bg-blue-100 shadow-sm">
-                      {imagePreview ? (
-                        <img
-                          src={imagePreview}
-                          alt="Profile preview"
-                          className="h-full w-full object-cover"
-                        />
-                      ) : (
-                        <UserRound size={28} className="text-[#0876ed]" />
+                  <div className="text-center sm:text-left">
+                    <p className="text-sm font-bold text-[#071744]">
+                      Upload your profile picture
+                    </p>
+                    <p className="mt-1 text-xs text-slate-500">
+                      JPG, PNG or WEBP. Maximum 5 MB.
+                    </p>
+
+                    <input
+                      ref={imageRef}
+                      type="file"
+                      name="profileImage"
+                      accept="image/jpeg,image/png,image/webp"
+                      onChange={handleImageChange}
+                      className="hidden"
+                    />
+
+                    <div className="mt-3 flex flex-wrap items-center justify-center gap-3 sm:justify-start">
+                      <button
+                        type="button"
+                        onClick={() => imageRef.current?.click()}
+                        className="inline-flex items-center gap-2 rounded-lg border border-[#0876ed] bg-white px-4 py-2 text-xs font-bold text-[#0876ed] transition hover:bg-blue-50"
+                      >
+                        <ImagePlus size={15} />
+                        {profileImage ? "Change Image" : "Choose Image"}
+                      </button>
+
+                      {profileImage && (
+                        <span className="max-w-[220px] truncate text-xs font-medium text-green-600">
+                          {profileImage.name}
+                        </span>
                       )}
                     </div>
-
-                    <div className="min-w-0 flex-1">
-                      <p className="text-xs font-bold text-[#071744]">
-                        {profileImage ? "Photo selected" : "Upload profile photo"}
-                      </p>
-                      <p className="mt-0.5 text-[11px] text-slate-500">
-                        JPG, PNG or WEBP (Max 5 MB)
-                      </p>
-
-                      <input
-                        ref={imageRef}
-                        type="file"
-                        name="profileImage"
-                        accept="image/jpeg,image/png,image/webp"
-                        onChange={handleImageChange}
-                        className="hidden"
-                      />
-
-                      <div className="mt-2.5 flex flex-wrap items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => imageRef.current?.click()}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-[#0876ed] bg-white px-3 py-1.5 text-xs font-bold text-[#0876ed] transition hover:bg-blue-50"
-                        >
-                          <ImagePlus size={14} />
-                          {profileImage ? "Change" : "Upload"}
-                        </button>
-
-                        {profileImage && (
-                          <span className="max-w-[130px] truncate text-[11px] font-medium text-green-600">
-                            {profileImage.name}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Resume Upload Card */}
-                <div className="flex flex-col">
-                  <label className={labelClass}>Upload Resume *</label>
-                  <div className="flex min-h-[122px] flex-1 items-center gap-4 rounded-xl border border-dashed border-blue-200 bg-[#f7fbff] p-4">
-                    <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-[#0876ed]">
-                      <Upload size={26} />
-                    </div>
-
-                    <div className="min-w-0 flex-1">
-                      <p className="text-xs font-bold text-[#071744]">
-                        {resume ? "Resume attached" : "Upload your resume"}
-                      </p>
-                      <p className="mt-0.5 text-[11px] text-slate-500">
-                        PDF, DOC or DOCX
-                      </p>
-
-                      <input
-                        ref={resumeRef}
-                        type="file"
-                        name="resume"
-                        accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-                        onChange={handleResumeChange}
-                        className="hidden"
-                      />
-
-                      <div className="mt-2.5 flex flex-wrap items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => resumeRef.current?.click()}
-                          className="inline-flex items-center gap-1.5 rounded-lg bg-[#0876ed] px-3.5 py-1.5 text-xs font-bold text-white transition hover:bg-[#0663c9]"
-                        >
-                          <Upload size={14} />
-                          Browse
-                        </button>
-
-                        {resume && (
-                          <div className="inline-flex max-w-[155px] items-center gap-1 rounded-md border border-green-200 bg-green-50 px-2 py-1">
-                            <FileText size={13} className="shrink-0 text-green-600" />
-                            <span className="truncate text-[11px] font-semibold text-green-700">
-                              {resume.name}
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setResume(null);
-                                if (resumeRef.current) {
-                                  resumeRef.current.value = "";
-                                }
-                              }}
-                              className="text-green-700 hover:text-red-600"
-                              aria-label="Remove resume"
-                            >
-                              <X size={13} />
-                            </button>
-                          </div>
-                        )}
-                      </div>
-                    </div>
                   </div>
                 </div>
               </div>
 
-              {/* ROW 3: PHONE & QUALIFICATION */}
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label className={labelClass}>Phone Number *</label>
-                  <input
-                    required
-                    type="tel"
-                    name="phone"
-                    placeholder="+91 00000 00000"
-                    className={inputClass}
-                  />
-                </div>
-
-                <div>
-                  <label className={labelClass}>Qualification *</label>
-                  <input
-                    required
-                    name="qualification"
-                    placeholder="e.g. BCA, MCA, B.Tech"
-                    className={inputClass}
-                  />
-                </div>
-              </div>
-
-              {/* ROW 4: KNOWLEDGE LEVEL & TECHNICAL SKILLS */}
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label className={labelClass}>Knowledge Level *</label>
-                  <div className="relative">
-                    <select
-                      name="knowledgeLevel"
-                      defaultValue=""
-                      className={`${inputClass} appearance-none pr-10`}
-                    >
-                      <option value="" disabled>
-                        Select your knowledge level
-                      </option>
-                      <option value="Basic">Basic</option>
-                      <option value="Intermediate">Intermediate</option>
-                      <option value="Expert">Expert</option>
-                    </select>
-
-                    <ChevronDown
-                      size={17}
-                      className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-slate-400"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className={labelClass}>Technical Skills *</label>
-                  <input
-                    name="skills"
-                    placeholder="e.g. React, Python, JavaScript, AI/ML"
-                    className={inputClass}
-                  />
-                </div>
-              </div>
-
-              {/* ROW 5: PROJECTS & ABOUT YOURSELF */}
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label className={labelClass}>Projects *</label>
-                  <textarea
-                    name="projects"
-                    rows={3}
-                    placeholder="Describe your projects, technologies used and your contributions..."
-                    className={`${inputClass} resize-none`}
-                  />
-                </div>
-
-                <div>
-                  <label className={labelClass}>About Yourself / Description *</label>
-                  <textarea
-                    name="description"
-                    rows={3}
-                    placeholder="Tell us about yourself, your experience, interests and career goals..."
-                    className={`${inputClass} resize-none`}
-                  />
-                </div>
-              </div>
-
-              {/* ROW 6: PASSWORD */}
+              {/* FULL NAME & EMAIL */}
               <div>
+                <label className={labelClass}>Full Name *</label>
+                <input
+                  required
+                  name="fullName"
+                  placeholder="Enter your full name"
+                  className={inputClass}
+                />
+              </div>
+
+              <div>
+                <label className={labelClass}>Email Address *</label>
+                <input
+                  required
+                  type="email"
+                  name="email"
+                  placeholder="you@example.com"
+                  className={inputClass}
+                />
+              </div>
+
+              {/* PHONE & QUALIFICATION */}
+              <div>
+                <label className={labelClass}>Phone Number *</label>
+                <input
+                  required
+                  type="tel"
+                  name="phone"
+                  placeholder="+91 00000 00000"
+                  className={inputClass}
+                />
+              </div>
+
+              <div>
+                <label className={labelClass}>Qualification *</label>
+                <input
+                  required
+                  name="qualification"
+                  placeholder="e.g. BCA, MCA, B.Tech"
+                  className={inputClass}
+                />
+              </div>
+
+              {/* KNOWLEDGE LEVEL & TECHNICAL SKILLS */}
+              <div>
+                <label className={labelClass}>Knowledge Level *</label>
+                <div className="relative">
+                  <select
+                    name="knowledgeLevel"
+                    defaultValue=""
+                    className={`${inputClass} appearance-none pr-10`}
+                  >
+                    <option value="" disabled>
+                      Select your knowledge level
+                    </option>
+                    <option value="Basic">Basic</option>
+                    <option value="Intermediate">Intermediate</option>
+                    <option value="Expert">Expert</option>
+                  </select>
+
+                  <ChevronDown
+                    size={17}
+                    className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-slate-400"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className={labelClass}>Technical Skills *</label>
+                <input
+                  name="skills"
+                  placeholder="e.g. React, Python, JavaScript, AI/ML"
+                  className={inputClass}
+                />
+              </div>
+
+              {/* PROJECTS */}
+              <div className="sm:col-span-2">
+                <label className={labelClass}>Projects *</label>
+                <textarea
+                  name="projects"
+                  rows={3}
+                  placeholder="Describe your projects, technologies used and your contributions..."
+                  className={`${inputClass} resize-none`}
+                />
+              </div>
+
+              {/* RESUME UPLOAD (Original Position, Full Row Expanded Area) */}
+              <div className="sm:col-span-2">
+                <label className={labelClass}>Upload Resume *</label>
+
+                <div className="flex flex-col items-center gap-4 rounded-xl border border-dashed border-blue-200 bg-[#f7fbff] p-5 sm:flex-row">
+                  <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-[#0876ed]">
+                    <Upload size={26} />
+                  </div>
+
+                  <div className="min-w-0 flex-1 text-center sm:text-left">
+                    <p className="text-sm font-bold text-[#071744]">
+                      {resume ? "Resume attached" : "Upload your resume"}
+                    </p>
+                    <p className="mt-1 text-xs text-slate-500">
+                      PDF, DOC or DOCX
+                    </p>
+
+                    <input
+                      ref={resumeRef}
+                      type="file"
+                      name="resume"
+                      accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                      onChange={handleResumeChange}
+                      className="hidden"
+                    />
+
+                    <div className="mt-3 flex flex-wrap items-center justify-center gap-3 sm:justify-start">
+                      <button
+                        type="button"
+                        onClick={() => resumeRef.current?.click()}
+                        className="inline-flex items-center gap-2 rounded-lg bg-[#0876ed] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#0663c9]"
+                      >
+                        <Upload size={15} />
+                        Browse Files
+                      </button>
+
+                      {resume && (
+                        <div className="inline-flex max-w-[260px] items-center gap-2 rounded-lg border border-green-200 bg-green-50 px-3 py-1.5">
+                          <FileText size={16} className="shrink-0 text-green-600" />
+                          <span className="truncate text-xs font-semibold text-green-700">
+                            {resume.name}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setResume(null);
+                              if (resumeRef.current) {
+                                resumeRef.current.value = "";
+                              }
+                            }}
+                            className="text-green-700 hover:text-red-600"
+                            aria-label="Remove resume"
+                          >
+                            <X size={15} />
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* DESCRIPTION */}
+              <div className="sm:col-span-2">
+                <label className={labelClass}>About Yourself / Description *</label>
+                <textarea
+                  name="description"
+                  rows={4}
+                  placeholder="Tell us about yourself, your experience, interests and career goals..."
+                  className={`${inputClass} resize-none`}
+                />
+              </div>
+
+              {/* PASSWORD */}
+              <div className="sm:col-span-2">
                 <label className={labelClass}>Create Password *</label>
                 <div className="relative">
                   <LockKeyhole

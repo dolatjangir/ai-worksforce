@@ -113,7 +113,7 @@ export default async function DeveloperProfilePage({
             className="mb-8 inline-flex items-center gap-2 text-sm font-semibold text-blue-300 transition hover:text-white"
           >
             <ArrowLeft size={18} />
-            Back to Developers
+            Back to Candidates
           </Link>
 
           <div className="flex flex-col items-center gap-7 sm:flex-row sm:items-center">
@@ -140,7 +140,7 @@ export default async function DeveloperProfilePage({
 
               <span className="inline-flex items-center gap-2 rounded-full bg-blue-500/15 px-3 py-1 text-xs font-bold text-blue-300">
                 <UserRound size={14} />
-                Jobseeker Profile
+                Candidate Profile
               </span>
 
               <h1 className="mt-3 text-3xl font-extrabold text-white md:text-4xl">

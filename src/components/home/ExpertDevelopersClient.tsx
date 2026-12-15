@@ -38,7 +38,7 @@ export default function ExpertDevelopersClient({ developers }: Props) {
             </h2>
 
             <p className="mt-2 text-slate-500">
-             Get to know talented students who have applied do be part of AI WorksForce.
+            Get to know the talented students who have applied to be part of AI Workforce.
             </p>
           </div>
 
@@ -46,7 +46,7 @@ export default function ExpertDevelopersClient({ developers }: Props) {
             href="/developers"
             className="inline-flex items-center gap-2 rounded-lg bg-[#0876ed] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#0668d5]"
           >
-            View All Canidates
+            View All Candidates
             <ArrowRight size={18} />
           </Link>
         </div>
@@ -66,15 +66,17 @@ export default function ExpertDevelopersClient({ developers }: Props) {
                 className="group overflow-hidden rounded-xl border border-slate-200 bg-white text-left transition-all duration-300 hover:-translate-y-1 hover:border-[#0876ed] hover:shadow-lg"
               >
                 {/* Profile Image */}
-              {/* Profile Image */}
-<div className="h-32 w-full overflow-hidden bg-[#edf5ff] sm:h-36 lg:h-40">
+ 
+{/* Profile Image */}
+<div className="h-32 w-full overflow-hidden bg-[#f1f5f9] sm:h-36 lg:h-40">
   <img
     src={developer.image || "/default-avatar.png"}
     alt={developer.name}
     loading="lazy"
-    className="h-full w-full object-cover object-[center_25%] transition-transform duration-500 group-hover:scale-105"
+    className="h-full w-full object-contain object-center transition-transform duration-500 group-hover:scale-[1.03]"
   />
 </div>
+
 
                 {/* Developer Details */}
                 <div className="p-4">
@@ -143,7 +145,7 @@ export default function ExpertDevelopersClient({ developers }: Props) {
               <img
                 src={selectedDeveloper.image}
                 alt={selectedDeveloper.name}
-                className="h-20 w-20 rounded-xl object-cover"
+                className="h-20 w-20 rounded-xl bg-slate-100 object-contain object-center"
               />
 
               <div>

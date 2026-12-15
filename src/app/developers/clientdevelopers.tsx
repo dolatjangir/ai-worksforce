@@ -54,14 +54,14 @@ export default function DevelopersPage() {
       });
 
       if (!response.ok) {
-        throw new Error("Failed to fetch jobseekers.");
+        throw new Error("Failed to fetch candidates.");
       }
 
       const result = await response.json();
 
       if (!result.success) {
         throw new Error(
-          result.message || "Unable to load jobseekers."
+          result.message || "Unable to load candidates."
         );
       }
 
@@ -187,7 +187,7 @@ export default function DevelopersPage() {
           </p>
 
           <h1 className="mt-1.5 text-2xl font-extrabold tracking-tight text-[#071744] sm:text-3xl">
-            Explore Our Jobseekers
+            Explore Our candidates
           </h1>
 
           <p className="mx-auto mt-1.5 max-w-2xl text-sm leading-6 text-slate-500">
@@ -424,7 +424,7 @@ export default function DevelopersPage() {
               <span className="font-bold text-[#071744]">
                 {loading ? "..." : filteredDevelopers.length}
               </span>{" "}
-              Jobseekers Found
+              Candidates Found
             </p>
 
             <div className="flex items-center gap-4">
@@ -485,7 +485,7 @@ export default function DevelopersPage() {
           <div className="rounded-2xl border border-red-200 bg-white py-16 text-center">
 
             <h3 className="text-xl font-bold text-red-600">
-              Unable to Load Jobseekers
+              Unable to Load Candidates
             </h3>
 
             <p className="mt-2 text-sm text-slate-500">
@@ -622,13 +622,13 @@ export default function DevelopersPage() {
 
             <h3 className="mt-4 text-xl font-bold text-[#071744]">
               {developers.length === 0
-                ? "No Jobseekers Registered Yet"
-                : "No Jobseekers Found"}
+                ? "No Candidates Registered Yet"
+                : "No Candidates Found"}
             </h3>
 
             <p className="mt-2 text-sm text-slate-500">
               {developers.length === 0
-                ? "Registered active jobseekers will appear here."
+                ? "Registered active candidates will appear here."
                 : "Try changing your search or filters."}
             </p>
 

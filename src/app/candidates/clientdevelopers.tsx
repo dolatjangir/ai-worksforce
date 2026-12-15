@@ -524,8 +524,7 @@ export default function DevelopersPage() {
                       src={developer.image}
                       alt={developer.name}
                       loading="lazy"
-                      className="h-full w-full object-contain object-center transition duration-500 group-hover:scale-105"
-                    />
+                      className="h-full w-full object-cover object-top transition duration-500 group-hover:scale-[1.03]" />
                   ) : (
                     <div className="flex h-full items-center justify-center bg-gradient-to-br from-blue-50 to-blue-100 text-4xl font-extrabold text-[#0876ed]">
                       {developer.name.charAt(0).toUpperCase()}

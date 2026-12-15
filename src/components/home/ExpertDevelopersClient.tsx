@@ -42,7 +42,7 @@ export default function ExpertDevelopersClient({ developers }: Props) {
           </div>
 
           <Link
-            href="/developers"
+            href="/candidates"
             className="inline-flex items-center gap-2 rounded-lg bg-[#0876ed] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#0668d5]"
           >
             View All Candidates
@@ -68,12 +68,11 @@ export default function ExpertDevelopersClient({ developers }: Props) {
  
 {/* Profile Image */}
 <div className="h-32 w-full overflow-hidden bg-[#f1f5f9] sm:h-36 lg:h-40">
-  <img
-    src={developer.image || "/default-avatar.png"}
-    alt={developer.name}
-    loading="lazy"
-    className="h-full w-full object-contain object-center transition-transform duration-500 group-hover:scale-[1.03]"
-  />
+ <img
+  src={selectedDeveloper.image || "/default-avatar.png"}
+  alt={selectedDeveloper.name}
+  className="h-20 w-20 shrink-0 rounded-xl bg-slate-100 object-cover object-top"
+/>
 </div>
 
 
@@ -183,7 +182,7 @@ export default function ExpertDevelopersClient({ developers }: Props) {
             </div>
 
             <Link
-              href={`/developers/${selectedDeveloper.id}`}
+              href={`/candidates/${selectedDeveloper.id}`}
               className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#0876ed] px-5 py-3 text-sm font-bold text-white hover:bg-[#0668d5]"
             >
               View Full Profile

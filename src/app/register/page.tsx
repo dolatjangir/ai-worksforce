@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { signIn } from "next-auth/react";
+import Cropper, { type Area, type Point } from "react-easy-crop";
 
 type TabType = "company" | "jobseeker";
 
@@ -301,11 +302,42 @@ function StatusMessage({ state }: { state: ActionState }) {
   );
 }
 
+async function getCroppedImage(imageSrc: string, pixelCrop: Area): Promise<Blob> {
+  const image = new Image();
+  image.src = imageSrc;
+  await new Promise<void>((resolve, reject) => {
+    image.onload = () => resolve();
+    image.onerror = () => reject(new Error("Image could not be loaded."));
+  });
+
+  const canvas = document.createElement("canvas");
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("Your browser does not support image cropping.");
+
+  canvas.width = 500;
+  canvas.height = 500;
+  context.drawImage(image, pixelCrop.x, pixelCrop.y, pixelCrop.width, pixelCrop.height, 0, 0, 500, 500);
+
+  return new Promise<Blob>((resolve, reject) => {
+    canvas.toBlob(
+      (blob) => blob ? resolve(blob) : reject(new Error("Could not create cropped image.")),
+      "image/jpeg",
+      0.9
+    );
+  });
+}
+
 export default function RegisterPage() {
   const [activeTab, setActiveTab] = useState<TabType>("company");
   const [resume, setResume] = useState<File | null>(null);
   const [profileImage, setProfileImage] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [cropImage, setCropImage] = useState<string | null>(null);
+  const [crop, setCrop] = useState<Point>({ x: 0, y: 0 });
+  const [zoom, setZoom] = useState(1);
+  const [croppedAreaPixels, setCroppedAreaPixels] = useState<Area | null>(null);
+  const [showCropper, setShowCropper] = useState(false);
+  const [isCropping, setIsCropping] = useState(false);
 
   const [companyState, companyAction, isCompanyPending] = useActionState(
     companyRegisterAction,
@@ -338,7 +370,18 @@ export default function RegisterPage() {
 
   const handleJobSeekerSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (showCropper || isCropping) {
+      alert("Please save or cancel your image crop before submitting.");
+      return;
+    }
+
     const formData = new FormData(e.currentTarget);
+    if (profileImage) {
+      formData.set("profileImage", profileImage);
+    } else {
+      formData.delete("profileImage");
+    }
+
     startTransition(() => {
       jobSeekerAction(formData);
     });
@@ -387,19 +430,65 @@ export default function RegisterPage() {
   const handleImageChange = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+
     const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
     if (!allowedTypes.includes(file.type)) {
       alert("Please upload a JPG, PNG or WEBP image.");
       e.target.value = "";
       return;
     }
+
     if (file.size > 5 * 1024 * 1024) {
       alert("Image size must be less than 5 MB.");
       e.target.value = "";
       return;
     }
-    setProfileImage(file);
-    setImagePreview(URL.createObjectURL(file));
+
+    if (cropImage) URL.revokeObjectURL(cropImage);
+    const imageUrl = URL.createObjectURL(file);
+    setCropImage(imageUrl);
+    setCrop({ x: 0, y: 0 });
+    setZoom(1);
+    setCroppedAreaPixels(null);
+    setShowCropper(true);
+  };
+
+  const handleCropComplete = (_area: Area, croppedPixels: Area) => {
+    setCroppedAreaPixels(croppedPixels);
+  };
+
+  const handleSaveCrop = async () => {
+    if (!cropImage || !croppedAreaPixels || isCropping) return;
+    setIsCropping(true);
+
+    try {
+      const croppedBlob = await getCroppedImage(cropImage, croppedAreaPixels);
+      const croppedFile = new File([croppedBlob], "profile-image.jpg", {
+        type: "image/jpeg",
+        lastModified: Date.now(),
+      });
+
+      setProfileImage(croppedFile);
+      setImagePreview(URL.createObjectURL(croppedFile));
+      URL.revokeObjectURL(cropImage);
+      setCropImage(null);
+      setCroppedAreaPixels(null);
+      setShowCropper(false);
+      if (imageRef.current) imageRef.current.value = "";
+    } catch (error) {
+      console.error("PROFILE IMAGE CROP ERROR:", error);
+      alert("Unable to crop this image. Please try another image.");
+    } finally {
+      setIsCropping(false);
+    }
+  };
+
+  const handleCancelCrop = () => {
+    if (cropImage) URL.revokeObjectURL(cropImage);
+    setCropImage(null);
+    setCroppedAreaPixels(null);
+    setShowCropper(false);
+    if (imageRef.current) imageRef.current.value = "";
   };
 
   const switchTab = (tab: TabType) => setActiveTab(tab);
@@ -1144,6 +1233,96 @@ export default function RegisterPage() {
           </div>
         </div>
       </section>
+
+      {/* PROFILE IMAGE CROPPER — isolated to the jobseeker profile image field */}
+      {showCropper && cropImage && (
+        <div
+          className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950/75 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="profile-crop-title"
+        >
+          <div className="w-full max-w-lg rounded-2xl bg-white p-4 shadow-2xl sm:p-6">
+            <div className="mb-4 flex items-start justify-between gap-3">
+              <div>
+                <h2 id="profile-crop-title" className="text-lg font-bold text-[#071744]">
+                  Crop Your Profile Picture
+                </h2>
+                <p className="mt-1 text-xs text-slate-500">
+                  Move the image and adjust the zoom to fit your profile.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={handleCancelCrop}
+                disabled={isCropping}
+                aria-label="Close image cropper"
+                className="rounded-full p-2 text-slate-500 transition hover:bg-slate-100 disabled:opacity-50"
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            <div className="relative h-[300px] w-full overflow-hidden rounded-xl bg-slate-950 sm:h-[360px]">
+              <Cropper
+                image={cropImage}
+                crop={crop}
+                zoom={zoom}
+                aspect={1}
+                cropShape="round"
+                showGrid
+                onCropChange={setCrop}
+                onZoomChange={setZoom}
+                onCropComplete={handleCropComplete}
+                minZoom={1}
+                maxZoom={3}
+              />
+            </div>
+
+            <div className="mt-5">
+              <div className="mb-2 flex items-center justify-between">
+                <label htmlFor="profile-image-zoom" className="text-sm font-semibold text-[#071744]">
+                  Zoom
+                </label>
+                <span className="text-xs font-medium text-slate-500">{zoom.toFixed(1)}x</span>
+              </div>
+              <input
+                id="profile-image-zoom"
+                type="range"
+                min={1}
+                max={3}
+                step={0.1}
+                value={zoom}
+                onChange={(event) => setZoom(Number(event.target.value))}
+                className="w-full cursor-pointer accent-[#0876ed]"
+              />
+            </div>
+
+            <div className="mt-6 flex gap-3">
+              <button
+                type="button"
+                onClick={handleCancelCrop}
+                disabled={isCropping}
+                className="flex-1 rounded-xl border border-slate-200 px-4 py-3 text-sm font-bold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleSaveCrop}
+                disabled={!croppedAreaPixels || isCropping}
+                className="flex-1 rounded-xl bg-[#0876ed] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#0663c9] disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {isCropping ? "Cropping..." : "Save Crop"}
+              </button>
+            </div>
+
+            <p className="mt-3 text-center text-[11px] text-slate-400">
+              Your cropped profile image will be saved at 500 × 500 pixels.
+            </p>
+          </div>
+        </div>
+      )}
     </main>
   );
 }

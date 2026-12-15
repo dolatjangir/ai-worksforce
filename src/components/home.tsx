@@ -53,7 +53,7 @@ type Developer = {
   name: string;
   image: string;
   role: string;
-  knowledgeLevel: string;
+  knowledgeLevel: string | null;
   description: string;
   skills: string[];
 };

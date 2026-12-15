@@ -22,9 +22,9 @@ import Cropper, { type Area, type Point } from "react-easy-crop";
 type TabType = "company" | "jobseeker";
 
 const inputClass =
-  "w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-[#071744] outline-none transition placeholder:text-slate-400 focus:border-[#0876ed] focus:ring-4 focus:ring-blue-50";
+  "w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-[#071744] outline-none transition placeholder:text-slate-400 focus:border-[#0876ed] focus:ring-4 focus:ring-blue-50";
 
-const labelClass = "mb-1.5 block text-sm font-semibold text-[#071744]";
+const labelClass = "mb-1 block text-xs font-semibold text-[#071744] sm:text-sm";
 
 type RegistrationFieldError = {
   field: string;
@@ -51,7 +51,6 @@ async function companyRegisterAction(
   formData: FormData
 ): Promise<ActionState> {
   try {
-    // Copy the submitted fields into a new FormData instance.
     const registrationData = new FormData();
 
     for (const [key, value] of formData.entries()) {
@@ -77,7 +76,6 @@ async function companyRegisterAction(
       };
     }
 
-    // Registration succeeded. Sign the user in with the same credentials.
     const email = String(formData.get("email") || "").trim().toLowerCase();
     const password = String(formData.get("password") || "");
 
@@ -95,7 +93,6 @@ async function companyRegisterAction(
       };
     }
 
-    // Change this path if your company dashboard uses a different route.
     window.location.assign("/client-dashboard/company");
 
     return {
@@ -115,7 +112,6 @@ async function companyRegisterAction(
 // ==========================================
 // JOBSEEKER REGISTRATION
 // ==========================================
-
 
 async function jobSeekerRegisterAction(
   _prevState: ActionState,
@@ -185,12 +181,10 @@ async function jobSeekerRegisterAction(
       }
     }
 
-    // Add profile image only when uploaded
     if (profileImageUrl) {
       registrationData.append("profileImage", profileImageUrl);
     }
 
-    // Add resume only when uploaded
     if (resume instanceof File && resume.size > 0) {
       registrationData.append("resume", resume);
     }
@@ -248,7 +242,6 @@ async function jobSeekerRegisterAction(
       success: true,
       message: result.message || "Jobseeker registered successfully!",
     };
-
   } catch (error) {
     console.error("JOBSEEKER REGISTRATION ERROR:", error);
 
@@ -258,10 +251,6 @@ async function jobSeekerRegisterAction(
     };
   }
 }
-
-
-    // Continue with your existing API request,
-    // response handling and automatic login code.
 
 // ==========================================
 // STATUS MESSAGE (shown above the sticky submit button)
@@ -274,14 +263,14 @@ function StatusMessage({ state }: { state: ActionState }) {
     <div
       role={state.success ? "status" : "alert"}
       aria-live="polite"
-      className={`mb-3 max-h-40 overflow-y-auto rounded-xl border p-3 ${
+      className={`mb-2.5 max-h-32 overflow-y-auto rounded-xl border p-2.5 ${
         state.success
           ? "border-green-200 bg-green-50"
           : "border-red-200 bg-red-50"
       }`}
     >
       <p
-        className={`text-sm font-semibold ${
+        className={`text-xs font-semibold sm:text-sm ${
           state.success ? "text-green-700" : "text-red-700"
         }`}
       >
@@ -289,9 +278,9 @@ function StatusMessage({ state }: { state: ActionState }) {
       </p>
 
       {!state.success && state.errors && state.errors.length > 0 && (
-        <ul className="mt-2 list-disc space-y-1 pl-5">
+        <ul className="mt-1.5 list-disc space-y-0.5 pl-5">
           {state.errors.map((error, index) => (
-            <li key={`${error.field}-${index}`} className="text-sm text-red-600">
+            <li key={`${error.field}-${index}`} className="text-xs text-red-600">
               <span className="font-semibold">{error.field}:</span>{" "}
               {error.message}
             </li>
@@ -316,15 +305,49 @@ async function getCroppedImage(imageSrc: string, pixelCrop: Area): Promise<Blob>
 
   canvas.width = 500;
   canvas.height = 500;
-  context.drawImage(image, pixelCrop.x, pixelCrop.y, pixelCrop.width, pixelCrop.height, 0, 0, 500, 500);
+  context.drawImage(
+    image,
+    pixelCrop.x,
+    pixelCrop.y,
+    pixelCrop.width,
+    pixelCrop.height,
+    0,
+    0,
+    500,
+    500
+  );
 
   return new Promise<Blob>((resolve, reject) => {
     canvas.toBlob(
-      (blob) => blob ? resolve(blob) : reject(new Error("Could not create cropped image.")),
+      (blob) =>
+        blob ? resolve(blob) : reject(new Error("Could not create cropped image.")),
       "image/jpeg",
       0.9
     );
   });
+}
+
+// Focuses and smoothly scrolls the first empty/invalid required field into view.
+function focusFirstInvalidField(form: HTMLFormElement): boolean {
+  if (form.checkValidity()) return true;
+
+  const firstInvalid = form.querySelector<HTMLElement>(":invalid");
+  if (firstInvalid) {
+    firstInvalid.scrollIntoView({ behavior: "smooth", block: "center" });
+    firstInvalid.focus({ preventScroll: true });
+
+    window.setTimeout(() => {
+      if (
+        firstInvalid instanceof HTMLInputElement ||
+        firstInvalid instanceof HTMLTextAreaElement ||
+        firstInvalid instanceof HTMLSelectElement
+      ) {
+        firstInvalid.reportValidity();
+      }
+    }, 250);
+  }
+
+  return false;
 }
 
 export default function RegisterPage() {
@@ -353,15 +376,10 @@ export default function RegisterPage() {
   const resumeRef = useRef<HTMLInputElement>(null);
   const imageRef = useRef<HTMLInputElement>(null);
 
-  // --------------------------------------------------------------
-  // Submit handlers.
-  // React 19 automatically resets uncontrolled forms after a form
-  // `action` finishes, even when the request failed. Submitting via
-  // onSubmit avoids that, so the fields are kept on failure and are
-  // only cleared manually (see the effects below) after success.
-  // --------------------------------------------------------------
   const handleCompanySubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (!focusFirstInvalidField(e.currentTarget)) return;
+
     const formData = new FormData(e.currentTarget);
     startTransition(() => {
       companyAction(formData);
@@ -375,6 +393,8 @@ export default function RegisterPage() {
       return;
     }
 
+    if (!focusFirstInvalidField(e.currentTarget)) return;
+
     const formData = new FormData(e.currentTarget);
     if (profileImage) {
       formData.set("profileImage", profileImage);
@@ -387,20 +407,44 @@ export default function RegisterPage() {
     });
   };
 
-  // Clear the company form only after a successful submission.
+  // Clear company form on success, or focus first errored field on API validation failure.
   useEffect(() => {
     if (companyState.success) {
       companyFormRef.current?.reset();
+      return;
+    }
+
+    const firstField = companyState.errors?.[0]?.field;
+    if (firstField && companyFormRef.current) {
+      const target = companyFormRef.current.querySelector<HTMLElement>(
+        `[name="${CSS.escape(firstField)}"]`
+      );
+      if (target) {
+        target.scrollIntoView({ behavior: "smooth", block: "center" });
+        target.focus({ preventScroll: true });
+      }
     }
   }, [companyState]);
 
-  // Clear the job seeker form (and file/preview state) only after success.
+  // Clear job seeker form on success, or focus first errored field on API validation failure.
   useEffect(() => {
     if (jobSeekerState.success) {
       jobSeekerFormRef.current?.reset();
       setResume(null);
       setProfileImage(null);
       setImagePreview(null);
+      return;
+    }
+
+    const firstField = jobSeekerState.errors?.[0]?.field;
+    if (firstField && jobSeekerFormRef.current) {
+      const target = jobSeekerFormRef.current.querySelector<HTMLElement>(
+        `[name="${CSS.escape(firstField)}"]`
+      );
+      if (target) {
+        target.scrollIntoView({ behavior: "smooth", block: "center" });
+        target.focus({ preventScroll: true });
+      }
     }
   }, [jobSeekerState]);
 
@@ -493,8 +537,6 @@ export default function RegisterPage() {
 
   const switchTab = (tab: TabType) => setActiveTab(tab);
 
-  // Feature carousel: each settled feature stays visible for 4 seconds.
-  // The fourth track item duplicates the first to create a seamless loop.
   const [featureSlideIndex, setFeatureSlideIndex] = useState(0);
   const [featureSlideTransition, setFeatureSlideTransition] = useState(true);
   const [isFeatureAnimating, setIsFeatureAnimating] = useState(false);
@@ -526,7 +568,6 @@ export default function RegisterPage() {
     if (!isFeatureAnimating) return;
 
     if (featureSlideIndex === 3) {
-      // Reset the identical first-slide clone without animating the reset.
       setFeatureSlideTransition(false);
       setFeatureSlideIndex(0);
     }
@@ -552,7 +593,6 @@ export default function RegisterPage() {
   };
 
   const featureSlides = [
-    // Slide 1: AI Operations
     [
       {
         title: "AI Agents",
@@ -576,8 +616,6 @@ export default function RegisterPage() {
           "border border-blue-400/15 bg-gradient-to-br from-blue-600/80 to-blue-900/80 shadow-lg shadow-blue-950/30",
       },
     ],
-
-    // Slide 2: AI Sales & Growth
     [
       {
         title: "AI Sales & Outreach",
@@ -601,8 +639,6 @@ export default function RegisterPage() {
           "border border-blue-400/15 bg-gradient-to-br from-blue-600/80 to-blue-900/80 shadow-lg shadow-blue-950/30",
       },
     ],
-
-    // Slide 3: AI Insights & Marketing
     [
       {
         title: "AI Data & Research",
@@ -629,7 +665,7 @@ export default function RegisterPage() {
   ];
 
   const tabButtonClass = (tab: TabType) =>
-    `flex items-center justify-center gap-2 rounded-xl border px-3 py-3.5 text-sm font-bold transition-all ${
+    `flex items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-sm font-bold transition-all ${
       activeTab === tab
         ? "border-[#0876ed] bg-[#0876ed] text-white shadow-md shadow-blue-100"
         : "border-slate-200 bg-white text-slate-600 hover:border-blue-300 hover:bg-blue-50"
@@ -647,7 +683,6 @@ export default function RegisterPage() {
         aria-label="AI WorksForce — AI agents, automation, and business results"
         className="relative hidden h-full w-full overflow-hidden bg-[#020b29] lg:block"
       >
-        {/* Background image: robot and visual elements */}
         <img
           src="https://res.cloudinary.com/fvsobjbv/image/upload/v1792221299/login-left-img.png"
           alt="login-left-img"
@@ -656,15 +691,12 @@ export default function RegisterPage() {
           className="pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-center"
         />
 
-        {/* Dark overlay for readable text */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#020b29]/95 via-[#020b29]/80 to-[#020b29]/10"
         />
 
-        {/* Content */}
         <div className="relative z-10 flex h-full flex-col px-7 py-8 xl:px-10 2xl:px-12">
-          {/* Main text */}
           <div className="max-w-[490px] shrink-0">
             <div className="mb-5 inline-flex items-center rounded-full border border-white/10 bg-gradient-to-r from-blue-600/90 to-indigo-500/40 px-4 py-2 text-xs font-semibold text-white shadow-lg shadow-blue-950/20 xl:text-sm">
               Welcome to AI WorksForce
@@ -687,7 +719,6 @@ export default function RegisterPage() {
             </p>
           </div>
 
-          {/* Feature list carousel */}
           <div
             className="mt-7 max-w-[430px] overflow-hidden xl:mt-8"
             aria-label="AI WorksForce features"
@@ -734,7 +765,6 @@ export default function RegisterPage() {
             </div>
           </div>
 
-          {/* Bottom slide indicators */}
           <div className="mt-auto flex items-center gap-1.5 pt-5">
             {["AI Operations", "AI Sales & Growth", "AI Insights & Marketing"].map(
               (featureTitle, index) => {
@@ -761,46 +791,57 @@ export default function RegisterPage() {
       </section>
 
       {/* =====================================
-          RIGHT: FULLY SCROLLABLE REGISTRATION PANEL
+          RIGHT: COMPACT REGISTRATION PANEL
       ====================================== */}
       <section
         aria-labelledby="register-title"
         className="h-full min-w-0 overflow-y-auto overscroll-contain bg-white"
       >
         <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col">
-          {/* Brand and page heading */}
-          <div className="px-5 pb-4 pt-6 sm:px-10">
-            <Link
-              href="/"
-              className="relative mb-3 block aspect-[460/92] w-full max-w-[390px] overflow-hidden"
-            >
-              <img
-                src="/aiworksforce-logo.png"
-                alt="AI WorksForce"
-                draggable={false}
-                className="absolute inset-0 h-full w-full select-none object-contain object-left"
-              />
-            </Link>
-            <h1
-              id="register-title"
-              className="text-[27px] font-bold leading-tight tracking-[-0.7px] text-[#090d26] sm:text-[30px]"
-            >
-              Create your account
-            </h1>
-            <p className="mt-1.5 text-sm leading-6 text-[#65729a] sm:text-[15px]">
-              Join AI WorksForce and get started today.
-            </p>
+          {/* Compact Brand & Heading */}
+          <div className="px-5 pb-2 pt-3.5 sm:px-8">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <Link
+                href="/"
+                className="relative block h-9 w-[210px] overflow-hidden sm:h-10 sm:w-[235px]"
+              >
+                <img
+                  src="/aiworksforce-logo.png"
+                  alt="AI WorksForce"
+                  draggable={false}
+                  className="absolute inset-0 h-full w-full select-none object-contain object-left"
+                />
+              </Link>
+              <p className="text-xs text-slate-500">
+                Already have an account?{" "}
+                <Link href="/login" className="font-bold text-[#0876ed] hover:underline">
+                  Sign In
+                </Link>
+              </p>
+            </div>
+
+            <div className="mt-1.5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">
+              <h1
+                id="register-title"
+                className="text-xl font-bold leading-tight tracking-[-0.5px] text-[#090d26] sm:text-2xl"
+              >
+                Create your account
+              </h1>
+              <p className="text-xs text-[#65729a] sm:text-sm">
+                Join AI WorksForce and get started today.
+              </p>
+            </div>
           </div>
 
           {/* TABS */}
-          <div className="border-b border-slate-100 px-5 pt-2 sm:px-10">
-            <div className="grid grid-cols-2 gap-3">
+          <div className="border-b border-slate-100 px-5 pt-1 sm:px-8">
+            <div className="grid grid-cols-2 gap-2.5">
               <button
                 type="button"
                 onClick={() => switchTab("company")}
                 className={tabButtonClass("company")}
               >
-                <Building2 size={19} />
+                <Building2 size={18} />
                 Company
               </button>
 
@@ -809,82 +850,30 @@ export default function RegisterPage() {
                 onClick={() => switchTab("jobseeker")}
                 className={tabButtonClass("jobseeker")}
               >
-                <UserRound size={19} />
+                <UserRound size={18} />
                 Candidate
               </button>
             </div>
 
-            <p className="py-3 text-center text-xs text-slate-500">
+            <p className="py-2 text-center text-xs text-slate-500">
               {activeTab === "company"
                 ? "Register your company and share your project requirements."
                 : "Create your professional profile and showcase your skills."}
             </p>
           </div>
 
-          {/*
-            Both forms stay mounted (the inactive one is just hidden) so that
-            typed values survive switching tabs.
-          */}
-
           {/* =====================================
               COMPANY REGISTRATION
           ====================================== */}
           <form
             ref={companyFormRef}
+            noValidate
             onSubmit={handleCompanySubmit}
             className={activeTab === "company" ? "flex flex-1 flex-col" : "hidden"}
           >
-            <div className="flex-1 space-y-5 px-5 py-6 sm:px-10">
-              <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-[#0876ed]">
-                  <Building2 size={22} />
-                </div>
-
-                <div>
-                  <h3 className="font-bold text-[#071744]">Company Registration</h3>
-                  <p className="text-xs text-slate-500">
-                    Tell us about your business and project.
-                  </p>
-                </div>
-              </div>
-
-              {/* PROJECT DETAILS */}
-              <div className="border-t border-slate-100 pt-5">
-                <div className="mb-4 flex items-center gap-2">
-                  <BriefcaseBusiness size={19} className="text-[#0876ed]" />
-                  <h3 className="font-bold text-[#071744]">Project Requirements</h3>
-                </div>
-
-                <div className="space-y-4">
-                  <div>
-                    <label className={labelClass}>Project Details *</label>
-                    <textarea
-                      required
-                      name="projectDescription"
-                      rows={4}
-                      placeholder="Describe your project, objectives and requirements..."
-                      className={`${inputClass} resize-none`}
-                    />
-                  </div>
-
-                  <div>
-                    <label className={labelClass}>Expert Skills Required *</label>
-                    <textarea
-                      required
-                      name="expertSkillsRequired"
-                      rows={3}
-                      placeholder="e.g. React, Next.js, Python, AI/ML, Node.js..."
-                      className={`${inputClass} resize-none`}
-                    />
-                    <p className="mt-1.5 text-xs text-slate-400">
-                      Mention the technical skills and expertise needed for your project.
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              {/* COMPANY DETAILS */}
-              <div className="grid gap-4 sm:grid-cols-2">
+            <div className="flex-1 space-y-3.5 px-5 py-3.5 sm:px-8">
+              {/* COMPANY & ACCOUNT DETAILS (2x2 Grid) */}
+              <div className="grid gap-3.5 sm:grid-cols-2">
                 <div>
                   <label className={labelClass}>Company Name *</label>
                   <input
@@ -916,35 +905,66 @@ export default function RegisterPage() {
                     className={inputClass}
                   />
                 </div>
+
+                <div>
+                  <label className={labelClass}>Create Password *</label>
+                  <div className="relative">
+                    <LockKeyhole
+                      size={16}
+                      className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+                    />
+                    <input
+                      required
+                      type="password"
+                      name="password"
+                      minLength={8}
+                      placeholder="Minimum 8 characters"
+                      className={`${inputClass} pl-10`}
+                    />
+                  </div>
+                </div>
               </div>
 
-              {/* PASSWORD */}
-              <div className="border-t border-slate-100 pt-5">
-                <label className={labelClass}>Create Password *</label>
-                <div className="relative">
-                  <LockKeyhole
-                    size={17}
-                    className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
-                  />
-                  <input
-                    required
-                    type="password"
-                    name="password"
-                    minLength={8}
-                    placeholder="Minimum 8 characters"
-                    className={`${inputClass} pl-11`}
-                  />
+              {/* PROJECT DETAILS (Side-by-side 2-Column Grid) */}
+              <div className="border-t border-slate-100 pt-3">
+                <div className="mb-2 flex items-center gap-2">
+                  <BriefcaseBusiness size={17} className="text-[#0876ed]" />
+                  <h3 className="text-sm font-bold text-[#071744]">Project Requirements</h3>
+                </div>
+
+                <div className="grid gap-3.5 sm:grid-cols-2">
+                  <div>
+                    <label className={labelClass}>Project Details *</label>
+                    <textarea
+                      required
+                      name="projectDescription"
+                      rows={3}
+                      placeholder="Describe your project, objectives and requirements..."
+                      className={`${inputClass} resize-none`}
+                    />
+                  </div>
+
+                  <div>
+                    <label className={labelClass}>Expert Skills Required *</label>
+                    <textarea
+                      required
+                      name="expertSkillsRequired"
+                      rows={3}
+                      placeholder="e.g. React, Next.js, Python, AI/ML, Node.js..."
+                      className={`${inputClass} resize-none`}
+                    />
+                  </div>
                 </div>
               </div>
             </div>
 
             {/* STICKY SUBMIT BAR */}
-            <div className="sticky bottom-0 z-20 border-t border-slate-100 bg-white/95 px-5 py-4 backdrop-blur sm:px-10">
+            <div className="sticky bottom-0 z-20 border-t border-slate-100 bg-white/95 px-5 py-3 backdrop-blur sm:px-8">
               <StatusMessage state={companyState} />
               <button
                 type="submit"
                 disabled={isCompanyPending}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#0876ed] px-5 py-3.5 text-sm font-bold text-white transition hover:bg-[#0663c9] disabled:opacity-60"
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#0876ed] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#0663c9] disabled:opacity-60"
               >
                 {isCompanyPending ? "Submitting..." : "Register as Company"}
               </button>
@@ -956,45 +976,32 @@ export default function RegisterPage() {
           ====================================== */}
           <form
             ref={jobSeekerFormRef}
+            noValidate
             onSubmit={handleJobSeekerSubmit}
             className={activeTab === "jobseeker" ? "flex flex-1 flex-col" : "hidden"}
           >
-            <div className="flex-1 space-y-5 px-5 py-6 sm:px-10">
-              <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-[#0876ed]">
-                  <UserRound size={22} />
-                </div>
-
+            <div className="flex-1 space-y-3.5 px-5 py-3.5 sm:px-8">
+              <div className="grid gap-3.5 sm:grid-cols-2">
+                {/* PROFILE IMAGE (Compact Grid Cell) */}
                 <div>
-                  <h3 className="font-bold text-[#071744]">Candidate Registration</h3>
-                  <p className="text-xs text-slate-500">
-                    Create your professional developer profile.
-                  </p>
-                </div>
-              </div>
-
-              {/* PROFILE IMAGE */}
-              <div>
-                <label className={labelClass}>Profile Image *</label>
-
-                <div className="flex flex-col items-center gap-4 rounded-xl border border-dashed border-blue-200 bg-[#f7fbff] p-5 sm:flex-row">
-                  <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-full border-4 border-white bg-blue-100 shadow-sm">
-                    {imagePreview ? (
-                      <img
-                        src={imagePreview}
-                        alt="Profile preview"
-                        className="h-full w-full object-cover"
-                      />
-                    ) : (
-                      <UserRound size={38} className="text-[#0876ed]" />
-                    )}
-                  </div>
-
-                  <div className="text-center sm:text-left">
-                    <p className="font-bold text-[#071744]">Upload your profile picture</p>
-                    <p className="mt-1 text-xs text-slate-500">
-                      JPG, PNG or WEBP. Maximum 5 MB.
-                    </p>
+                  <label className={labelClass}>Profile Image *</label>
+                  <div className="flex h-[42px] items-center justify-between gap-2 rounded-xl border border-dashed border-blue-200 bg-[#f7fbff] px-3">
+                    <div className="flex min-w-0 items-center gap-2">
+                      <div className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full border border-blue-200 bg-blue-100">
+                        {imagePreview ? (
+                          <img
+                            src={imagePreview}
+                            alt="Profile preview"
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          <UserRound size={15} className="text-[#0876ed]" />
+                        )}
+                      </div>
+                      <span className="truncate text-xs font-medium text-[#071744]">
+                        {profileImage ? profileImage.name : "JPG, PNG, WEBP (Max 5MB)"}
+                      </span>
+                    </div>
 
                     <input
                       ref={imageRef}
@@ -1008,23 +1015,15 @@ export default function RegisterPage() {
                     <button
                       type="button"
                       onClick={() => imageRef.current?.click()}
-                      className="mt-3 inline-flex items-center gap-2 rounded-lg border border-[#0876ed] bg-white px-4 py-2 text-xs font-bold text-[#0876ed] transition hover:bg-blue-50"
+                      className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#0876ed] bg-white px-2.5 py-1 text-xs font-bold text-[#0876ed] transition hover:bg-blue-50"
                     >
-                      <ImagePlus size={15} />
-                      Choose Image
+                      <ImagePlus size={13} />
+                      {profileImage ? "Change" : "Upload"}
                     </button>
-
-                    {profileImage && (
-                      <p className="mt-2 max-w-[220px] truncate text-xs font-medium text-green-600">
-                        {profileImage.name}
-                      </p>
-                    )}
                   </div>
                 </div>
-              </div>
 
-              {/* PERSONAL DETAILS */}
-              <div className="grid gap-4 sm:grid-cols-2">
+                {/* FULL NAME */}
                 <div>
                   <label className={labelClass}>Full Name *</label>
                   <input
@@ -1035,6 +1034,7 @@ export default function RegisterPage() {
                   />
                 </div>
 
+                {/* EMAIL */}
                 <div>
                   <label className={labelClass}>Email Address *</label>
                   <input
@@ -1046,6 +1046,7 @@ export default function RegisterPage() {
                   />
                 </div>
 
+                {/* PHONE */}
                 <div>
                   <label className={labelClass}>Phone Number *</label>
                   <input
@@ -1057,6 +1058,7 @@ export default function RegisterPage() {
                   />
                 </div>
 
+                {/* QUALIFICATION */}
                 <div>
                   <label className={labelClass}>Qualification *</label>
                   <input
@@ -1066,95 +1068,70 @@ export default function RegisterPage() {
                     className={inputClass}
                   />
                 </div>
-              </div>
 
-              {/* KNOWLEDGE LEVEL */}
-              <div>
-                <label className={labelClass}>Knowledge Level *</label>
-                <div className="relative">
-                  <select
-                   
-                    name="knowledgeLevel"
-                    defaultValue=""
-                    className={`${inputClass} appearance-none pr-10`}
-                  >
-                    <option value="" disabled>
-                      Select your knowledge level
-                    </option>
-                    <option value="Basic">Basic</option>
-                    <option value="Intermediate">Intermediate</option>
-                    <option value="Expert">Expert</option>
-                  </select>
+                {/* KNOWLEDGE LEVEL */}
+                <div>
+                  <label className={labelClass}>Knowledge Level *</label>
+                  <div className="relative">
+                    <select
+                      name="knowledgeLevel"
+                      defaultValue=""
+                      className={`${inputClass} appearance-none pr-10`}
+                    >
+                      <option value="" disabled>
+                        Select your knowledge level
+                      </option>
+                      <option value="Basic">Basic</option>
+                      <option value="Intermediate">Intermediate</option>
+                      <option value="Expert">Expert</option>
+                    </select>
 
-                  <ChevronDown
-                    size={17}
-                    className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-slate-400"
+                    <ChevronDown
+                      size={16}
+                      className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+                    />
+                  </div>
+                </div>
+
+                {/* SKILLS */}
+                <div>
+                  <label className={labelClass}>Technical Skills *</label>
+                  <input
+                    name="skills"
+                    placeholder="e.g. React, Python, JavaScript, AI/ML"
+                    className={inputClass}
                   />
                 </div>
-              </div>
 
-              {/* SKILLS */}
-              <div>
-                <label className={labelClass}>Technical Skills *</label>
-                <input
-                 
-                  name="skills"
-                  placeholder="e.g. React, Python, JavaScript, AI/ML"
-                  className={inputClass}
-                />
-              </div>
+                {/* RESUME UPLOAD (Compact Grid Cell) */}
+                <div>
+                  <label className={labelClass}>Upload Resume *</label>
+                  <div className="flex h-[42px] items-center justify-between gap-2 rounded-xl border border-dashed border-blue-200 bg-[#f7fbff] px-3">
+                    <input
+                      ref={resumeRef}
+                      type="file"
+                      name="resume"
+                      accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                      onChange={handleResumeChange}
+                      className="hidden"
+                    />
 
-              {/* PROJECTS */}
-              <div>
-                <label className={labelClass}>Projects *</label>
-                <textarea
-                 
-                  name="projects"
-                  rows={3}
-                  placeholder="Describe your projects, technologies used and your contributions..."
-                  className={`${inputClass} resize-none`}
-                />
-              </div>
-
-              {/* RESUME UPLOAD */}
-              <div>
-                <label className={labelClass}>Upload Resume *</label>
-
-                <div className="rounded-xl border border-dashed border-blue-200 bg-[#f7fbff] p-5">
-                  <input
-                    ref={resumeRef}
-                    type="file"
-                    name="resume"
-                    accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-                    onChange={handleResumeChange}
-                    className="hidden"
-                  />
-
-                  <div className="flex flex-col items-center text-center">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-100 text-[#0876ed]">
-                      <Upload size={23} />
+                    <div className="flex min-w-0 items-center gap-2">
+                      <FileText
+                        size={16}
+                        className={`shrink-0 ${resume ? "text-green-600" : "text-[#0876ed]"}`}
+                      />
+                      <span
+                        className={`truncate text-xs font-medium ${
+                          resume ? "text-green-700" : "text-slate-500"
+                        }`}
+                      >
+                        {resume ? resume.name : "PDF, DOC or DOCX"}
+                      </span>
                     </div>
 
-                    <p className="mt-3 text-sm font-bold text-[#071744]">Upload your resume</p>
-                    <p className="mt-1 text-xs text-slate-500">PDF, DOC or DOCX</p>
-
-                    <button
-                      type="button"
-                      onClick={() => resumeRef.current?.click()}
-                      className="mt-4 inline-flex items-center gap-2 rounded-lg bg-[#0876ed] px-5 py-2.5 text-xs font-bold text-white transition hover:bg-[#0663c9]"
-                    >
-                      <Upload size={15} />
-                      Browse Files
-                    </button>
-
-                    {resume && (
-                      <div className="mt-4 flex max-w-full items-center gap-2 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-left">
-                        <FileText size={18} className="shrink-0 text-green-600" />
-
-                        <span className="max-w-[230px] truncate text-xs font-semibold text-green-700">
-                          {resume.name}
-                        </span>
-
+                    <div className="flex shrink-0 items-center gap-1">
+                      {resume && (
                         <button
                           type="button"
                           onClick={() => {
@@ -1163,71 +1140,83 @@ export default function RegisterPage() {
                               resumeRef.current.value = "";
                             }
                           }}
-                          className="ml-1 text-green-700 hover:text-red-600"
+                          className="rounded p-1 text-slate-500 hover:bg-red-50 hover:text-red-600"
                           aria-label="Remove resume"
                         >
-                          <X size={16} />
+                          <X size={14} />
                         </button>
-                      </div>
-                    )}
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => resumeRef.current?.click()}
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-[#0876ed] px-2.5 py-1 text-xs font-bold text-white transition hover:bg-[#0663c9]"
+                      >
+                        <Upload size={12} />
+                        {resume ? "Change" : "Browse"}
+                      </button>
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              {/* DESCRIPTION */}
-              <div>
-                <label className={labelClass}>About Yourself / Description *</label>
-                <textarea
-                 
-                  name="description"
-                  rows={4}
-                  placeholder="Tell us about yourself, your experience, interests and career goals..."
-                  className={`${inputClass} resize-none`}
-                />
-              </div>
+                {/* PROJECTS */}
+                <div>
+                  <label className={labelClass}>Projects *</label>
+                  <textarea
+                    name="projects"
+                    rows={2}
+                    placeholder="Describe your projects, technologies used and contributions..."
+                    className={`${inputClass} resize-none`}
+                  />
+                </div>
 
-              {/* PASSWORD */}
-              <div>
-                <label className={labelClass}>Create Password *</label>
-                <div className="relative">
-                  <LockKeyhole
-                    size={17}
-                    className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+                {/* DESCRIPTION */}
+                <div>
+                  <label className={labelClass}>About Yourself / Description *</label>
+                  <textarea
+                    name="description"
+                    rows={2}
+                    placeholder="Tell us about your experience, interests and career goals..."
+                    className={`${inputClass} resize-none`}
                   />
-                  <input
-                    required
-                    type="password"
-                    name="password"
-                    minLength={8}
-                    placeholder="Minimum 8 characters"
-                    className={`${inputClass} pl-11`}
-                  />
+                </div>
+
+                {/* PASSWORD */}
+                <div className="sm:col-span-2">
+                  <label className={labelClass}>Create Password *</label>
+                  <div className="relative">
+                    <LockKeyhole
+                      size={16}
+                      className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+                    />
+                    <input
+                      required
+                      type="password"
+                      name="password"
+                      minLength={8}
+                      placeholder="Minimum 8 characters"
+                      className={`${inputClass} pl-10`}
+                    />
+                  </div>
                 </div>
               </div>
             </div>
 
             {/* STICKY SUBMIT BAR */}
-            <div className="sticky bottom-0 z-20 border-t border-slate-100 bg-white/95 px-5 py-4 backdrop-blur sm:px-10">
+            <div className="sticky bottom-0 z-20 border-t border-slate-100 bg-white/95 px-5 py-3 backdrop-blur sm:px-8">
               <StatusMessage state={jobSeekerState} />
               <button
                 type="submit"
                 disabled={isJobSeekerPending}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#0876ed] px-5 py-3.5 text-sm font-bold text-white transition hover:bg-[#0663c9] disabled:opacity-60"
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#0876ed] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#0663c9] disabled:opacity-60"
               >
                 {isJobSeekerPending ? "Submitting..." : "Register as Job Seeker"}
               </button>
             </div>
           </form>
 
-          {/* Footer (scrolls with the form) */}
-          <div className="border-t border-slate-100 bg-white px-5 py-4 text-center sm:px-10">
-            <p className="text-xs text-slate-500">
-              Already have an account?{" "}
-              <Link href="/login" className="font-bold text-[#0876ed] hover:underline">
-                Sign In
-              </Link>
-            </p>
-            <p className="mt-2 text-[10px] text-slate-400">
+          {/* Compact Footer */}
+          <div className="border-t border-slate-100 bg-white px-5 py-2.5 text-center sm:px-8">
+            <p className="text-[11px] text-slate-400">
               © {new Date().getFullYear()} AI WorksForce. All rights reserved.
             </p>
           </div>

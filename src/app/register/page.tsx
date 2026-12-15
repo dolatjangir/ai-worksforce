@@ -115,6 +115,7 @@ async function companyRegisterAction(
 // JOBSEEKER REGISTRATION
 // ==========================================
 
+
 async function jobSeekerRegisterAction(
   _prevState: ActionState,
   formData: FormData
@@ -125,7 +126,10 @@ async function jobSeekerRegisterAction(
 
     let profileImageUrl = "";
 
-    // Upload profile image only if user selects one
+    // -----------------------------------------
+    // 1. OPTIONAL PROFILE IMAGE UPLOAD
+    // -----------------------------------------
+
     if (profileImage instanceof File && profileImage.size > 0) {
       const imageFormData = new FormData();
       imageFormData.append("file", profileImage);
@@ -137,7 +141,11 @@ async function jobSeekerRegisterAction(
 
       const imageResult = await imageResponse.json();
 
-      if (!imageResponse.ok || !imageResult.success || !imageResult.imageUrl) {
+      if (
+        !imageResponse.ok ||
+        !imageResult.success ||
+        !imageResult.imageUrl
+      ) {
         return {
           success: false,
           message: imageResult.message || "Profile image upload failed.",
@@ -147,7 +155,10 @@ async function jobSeekerRegisterAction(
       profileImageUrl = imageResult.imageUrl;
     }
 
-    // Prepare registration data
+    // -----------------------------------------
+    // 2. PREPARE REGISTRATION DATA
+    // -----------------------------------------
+
     const registrationData = new FormData();
 
     for (const [key, value] of formData.entries()) {
@@ -182,6 +193,71 @@ async function jobSeekerRegisterAction(
     if (resume instanceof File && resume.size > 0) {
       registrationData.append("resume", resume);
     }
+
+    // -----------------------------------------
+    // 3. REGISTER JOBSEEKER
+    // -----------------------------------------
+
+    const response = await fetch("/api/register/jobseeker", {
+      method: "POST",
+      body: registrationData,
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      return {
+        success: false,
+        message: result.message || "Jobseeker registration failed.",
+        errors: Array.isArray(result.errors) ? result.errors : [],
+      };
+    }
+
+    // -----------------------------------------
+    // 4. AUTOMATIC LOGIN
+    // -----------------------------------------
+
+    const email = String(formData.get("email") || "")
+      .trim()
+      .toLowerCase();
+
+    const password = String(formData.get("password") || "");
+
+    const loginResult = await signIn("credentials", {
+      email,
+      password,
+      redirect: false,
+    });
+
+    if (!loginResult?.ok) {
+      return {
+        success: false,
+        message:
+          "Your account was created successfully, but automatic login failed. Please sign in from the login page.",
+      };
+    }
+
+    // -----------------------------------------
+    // 5. REDIRECT TO JOBSEEKER DASHBOARD
+    // -----------------------------------------
+
+    window.location.assign("/client-dashboard/jobseeker");
+
+    return {
+      success: true,
+      message: result.message || "Jobseeker registered successfully!",
+    };
+
+  } catch (error) {
+    console.error("JOBSEEKER REGISTRATION ERROR:", error);
+
+    return {
+      success: false,
+      message: "Something went wrong. Please try again.",
+    };
+  }
+}
+
 
     // Continue with your existing API request,
     // response handling and automatic login code.

@@ -69,8 +69,8 @@ export default function ExpertDevelopersClient({ developers }: Props) {
 {/* Profile Image */}
 <div className="h-32 w-full overflow-hidden bg-[#f1f5f9] sm:h-36 lg:h-40">
  <img
-  src={selectedDeveloper.image || "/default-avatar.png"}
-  alt={selectedDeveloper.name}
+  src={developer.image || "/default-avatar.png"}
+  alt={developer.name}
   className="h-20 w-20 shrink-0 rounded-xl bg-slate-100 object-cover object-top"
 />
 </div>

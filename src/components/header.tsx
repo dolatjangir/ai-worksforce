@@ -991,20 +991,12 @@ function Header() {
 
             {/* Sticky Bottom Auth Buttons */}
             <div className='sticky bottom-0 bg-white border-t border-gray-100 pt-5 pb-3 px-1 mt-4'>
-              {/* <Link href="/login">
+              <Link href="/login">
                 <button className="w-full py-3 text-gray-700 font-semibold rounded-xl hover:bg-gray-50 transition-colors">
                   Log in
                 </button>
-              </Link> */}
-              <button
-  onClick={() => {
-    setIsRegisterOpen(true);
-    setIsMenuOpen(false);
-  }}
-  className="w-full rounded-lg bg-[#0876ed] px-5 py-3 font-semibold text-white"
->
-  Register
-</button>
+              </Link>
+
               <Link href="/start-a-pilot">
                 <button className="whidden items-center gap-2 rounded-md bg-[#0876ed] px-5 py-2.5 text-[11px] font-bold text-white shadow-[0_7px_18px_rgba(8,118,237,.2)] transition hover:bg-[#0668d5] sm:flex">
                 Start a  Pilot

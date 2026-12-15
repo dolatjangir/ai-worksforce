@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -81,7 +82,7 @@ export default function ExpertDevelopersClient({ developers }: Props) {
                 className="group overflow-hidden rounded-xl border border-slate-200 bg-white text-left transition-all duration-300 hover:-translate-y-1 hover:border-[#0876ed] hover:shadow-lg"
               >
                 {/* Profile Image */}
-                <div className="h-32 w-full overflow-hidden bg-[#f1f5f9] sm:h-36 lg:h-40">
+                <div className="h-56 w-full overflow-hidden bg-[#f1f5f9] sm:h-36 lg:h-40">
                   <img
                     src={developer.image || "/default-avatar.png"}
                     alt={developer.name}
@@ -163,9 +164,11 @@ export default function ExpertDevelopersClient({ developers }: Props) {
                 <h3 className="text-xl font-extrabold text-[#071744]">
                   {selectedDeveloper.name}
                 </h3>
+
                 <p className="mt-1 text-sm font-semibold text-[#0876ed]">
                   {selectedDeveloper.role}
                 </p>
+
                 <p className="mt-1 text-xs text-slate-500">
                   {selectedDeveloper.knowledgeLevel || "Not specified"}
                 </p>
@@ -174,6 +177,7 @@ export default function ExpertDevelopersClient({ developers }: Props) {
 
             <div className="mt-6">
               <h4 className="font-bold text-[#071744]">About</h4>
+
               <p className="mt-2 text-sm leading-6 text-slate-600">
                 {selectedDeveloper.description}
               </p>

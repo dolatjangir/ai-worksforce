@@ -461,22 +461,21 @@ export default function AIWorksForceLogin({
       >
         <div className="mx-auto flex min-h-full w-full max-w-xl flex-col px-5 pt-6 sm:px-10">
           {/* Brand mark */}
-          <div
-            role="img"
-            aria-label="AI WorksForce. AI agents. Human experts. Managed results."
-            className="login-brand relative aspect-[460/92] w-full max-w-[470px] shrink-0 overflow-hidden"
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <Link href="/">
-              <img
-                src="/aiworksforce-logo.png"
-                alt="aiworksforce-logo"
-                draggable={false}
-                className="pointer-cursor absolute max-w-none select-none"
-                style={{ width: "100%", height: "100%" }}
-              />
-            </Link>
-          </div>
+         {/* Brand Logo */}
+<div className="login-brand flex h-[90px] w-full max-w-[420px] shrink-0 items-center justify-start">
+  <Link
+    href="/"
+    aria-label="AI WorksForce Home"
+    className="relative block h-full w-full"
+  >
+    <img
+      src="/aiworksforce-logo.png"
+      alt="AI WorksForce Logo"
+      draggable={false}
+      className="h-full w-full select-none object-contain object-left"
+    />
+  </Link>
+</div>
 
           <div className="login-intro mt-[16px]">
             <h1

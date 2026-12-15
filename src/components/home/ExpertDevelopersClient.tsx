@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -13,10 +12,27 @@ type Developer = {
   knowledgeLevel: string | null;
   description: string;
   skills: string[];
+  imageFit?: "cover" | "contain";
+  imagePosition?: "top" | "center" | "bottom";
 };
+
 type Props = {
   developers: Developer[];
 };
+
+function getImageFitClasses(developer: Developer) {
+  const fitClass =
+    developer.imageFit === "contain" ? "object-contain" : "object-cover";
+
+  const positionClass =
+    developer.imagePosition === "center"
+      ? "object-center"
+      : developer.imagePosition === "bottom"
+        ? "object-bottom"
+        : "object-top";
+
+  return `${fitClass} ${positionClass}`;
+}
 
 export default function ExpertDevelopersClient({ developers }: Props) {
   const [selectedDeveloper, setSelectedDeveloper] =
@@ -37,7 +53,7 @@ export default function ExpertDevelopersClient({ developers }: Props) {
             </h2>
 
             <p className="mt-2 text-slate-500">
-            Get to know the talented students who have applied to be part of AI Workforce.
+              Get to know the talented students who have applied to be part of AI Workforce.
             </p>
           </div>
 
@@ -65,16 +81,13 @@ export default function ExpertDevelopersClient({ developers }: Props) {
                 className="group overflow-hidden rounded-xl border border-slate-200 bg-white text-left transition-all duration-300 hover:-translate-y-1 hover:border-[#0876ed] hover:shadow-lg"
               >
                 {/* Profile Image */}
- 
-{/* Profile Image */}
-<div className="h-32 w-full overflow-hidden bg-[#f1f5f9] sm:h-36 lg:h-40">
- <img
-  src={developer.image || "/default-avatar.png"}
-  alt={developer.name}
-  className="h-20 w-20 shrink-0 rounded-xl bg-slate-100 object-cover object-top"
-/>
-</div>
-
+                <div className="h-32 w-full overflow-hidden bg-[#f1f5f9] sm:h-36 lg:h-40">
+                  <img
+                    src={developer.image || "/default-avatar.png"}
+                    alt={developer.name}
+                    className={`h-full w-full transition-transform duration-300 group-hover:scale-105 ${getImageFitClasses(developer)}`}
+                  />
+                </div>
 
                 {/* Developer Details */}
                 <div className="p-4">
@@ -141,9 +154,9 @@ export default function ExpertDevelopersClient({ developers }: Props) {
 
             <div className="flex items-center gap-4 pr-8">
               <img
-                src={selectedDeveloper.image}
+                src={selectedDeveloper.image || "/default-avatar.png"}
                 alt={selectedDeveloper.name}
-                className="h-20 w-20 rounded-xl bg-slate-100 object-contain object-center"
+                className={`h-20 w-20 shrink-0 rounded-xl bg-slate-100 ${getImageFitClasses(selectedDeveloper)}`}
               />
 
               <div>

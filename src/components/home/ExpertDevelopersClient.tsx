@@ -10,11 +10,10 @@ type Developer = {
   name: string;
   image: string;
   role: string;
-  knowledgeLevel: string;
+  knowledgeLevel: string | null;
   description: string;
   skills: string[];
 };
-
 type Props = {
   developers: Developer[];
 };
@@ -156,7 +155,7 @@ export default function ExpertDevelopersClient({ developers }: Props) {
                   {selectedDeveloper.role}
                 </p>
                 <p className="mt-1 text-xs text-slate-500">
-                  {selectedDeveloper.knowledgeLevel}
+                  {selectedDeveloper.knowledgeLevel || "Not specified"}
                 </p>
               </div>
             </div>

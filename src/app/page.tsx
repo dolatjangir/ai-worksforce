@@ -32,24 +32,22 @@ export default async function Page() {
     }),
   ]);
 
-  const developers = jobseekers.map((jobseeker) => ({
-    id: jobseeker.id,
-    name: jobseeker.fullName,
-    image: jobseeker.profileImage || "/default-avatar.png",
-    role: jobseeker.qualification,
+ const developers = jobseekers.map((jobseeker) => ({
+  id: jobseeker.id,
+  name: jobseeker.fullName,
+  image: jobseeker.profileImage || "/default-avatar.png",
+  role: jobseeker.qualification,
 
-    // Handle nullable Prisma fields
-    knowledgeLevel: jobseeker.knowledgeLevel ?? "",
+  knowledgeLevel: String(jobseeker.knowledgeLevel ?? ""),
 
-    description:
-      jobseeker.description || "No description available.",
+  description: jobseeker.description || "No description available.",
 
-    skills: Array.isArray(jobseeker.skills)
-      ? jobseeker.skills.filter(
-          (skill): skill is string => typeof skill === "string"
-        )
-      : [],
-  }));
+  skills: Array.isArray(jobseeker.skills)
+    ? jobseeker.skills.filter(
+        (skill): skill is string => typeof skill === "string"
+      )
+    : [],
+}));
 
   return (
     <>

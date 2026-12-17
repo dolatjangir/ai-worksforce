@@ -298,7 +298,7 @@ function ArrowRight({
    CHALLENGE DATA
 ========================================================= */
 
-const challengeCards: ChallengeCard[] = [
+const challengeCards: ChallengeCardProps[] = [
   {
     title: "Too Many Tools",
     description:
@@ -372,7 +372,7 @@ const approachSteps: ApproachStepProps[] = [
    SOLUTION DATA
 ========================================================= */
 
-const solutions: SolutionCard[] = [
+const solutions: SolutionCardProps[] = [
   {
     title: "AI Workforce",
     href: "/solutions/ai-workforce",

@@ -466,7 +466,7 @@ export default function AIWorksForceLogin({
   <Link
     href="/"
     aria-label="AI WorksForce Home"
-    className="relative block h-full w-full"
+    className="relative block  h-full w-full"
   >
     <img
       src="/aiworksforce-logo.png"

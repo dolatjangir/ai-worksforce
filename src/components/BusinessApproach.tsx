@@ -73,11 +73,7 @@ const services = [
     description: "Turn data into clear, actionable insights",
     icon: BarChart3,
   },
-  {
-    title: "Data Mining Agent",
-    description: "Discover, extract and organize valuable business data",
-    icon: Search,
-  },
+ 
 ];
 
 /* =========================================================
@@ -766,72 +762,80 @@ export default function BusinessApproach() {
             </div>
           </div>
 
-          {/* Platform orbit illustration */}
-          <div className="relative mx-auto flex min-h-[350px] w-full max-w-[540px] items-center justify-center sm:min-h-[420px]">
-            <div className="absolute inset-10 rounded-full border border-dashed border-[#9bbcf2]" />
-            <div className="absolute inset-16 rounded-full border border-[#c9dcfb]" />
-            <div className="absolute inset-0 bg-[radial-gradient(circle,rgba(56,130,246,0.13),transparent_65%)]" />
+       
+{/* Platform orbit illustration */}
+<div className="relative mx-auto flex min-h-[390px] w-full max-w-[540px] items-center justify-center sm:min-h-[440px]">
 
-            <div className="absolute left-1/2 top-1/2 flex h-44 w-44 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-[5px] border-white bg-white shadow-[0_0_0_8px_rgba(56,130,246,0.12),0_0_55px_rgba(37,99,235,0.32)] sm:h-48 sm:w-48">
-              <div className="absolute inset-1 rounded-full border border-[#bfdbfe]" />
-              <img src="/awfi-logo.png" alt="AI WorksForce logo" className="relative z-10 h-full w-full scale-110 object-contain p-0 brightness-105 contrast-110 drop-shadow-[0_4px_10px_rgba(15,45,100,0.18)]" />
-            </div>
+  {/* Orbit rings */}
+  <div className="absolute inset-8 rounded-full border border-dashed border-[#9bbcf2]" />
+  <div className="absolute inset-16 rounded-full border border-[#c9dcfb]" />
+  <div className="absolute inset-0 bg-[radial-gradient(circle,rgba(56,130,246,0.13),transparent_65%)]" />
 
-            {[
-              {
-                title: "AI Calling Agent",
-                icon: Phone,
-                position: "left-1/2 top-0 -translate-x-1/2",
-                          },
-              {
-                title: "CRM Automation",
-                icon: Database,
-                position: "left-0 top-[20%]",
-                          },
-              {
-                title: "AI Chat Agent",
-                icon: MessageSquare,
-                position: "right-0 top-[20%]",
-                          },
-              {
-                title: "Workflow Automation",
-                icon: Zap,
-                position: "left-0 bottom-[20%]",
-              },
-              {
-                title: "AI Sales Agent",
-                icon: Users,
-                position: "right-0 bottom-[20%]",
-                          },
-              {
-                title: "AI Research Agent",
-                icon: BarChart3,
-                position: "left-1/2 bottom-0 -translate-x-1/2",
-              },
-              {
-                title: "Data Mining Agent",
-                icon: Search,
-                position: "right-0 top-1/2 -translate-y-1/2",
-              },
-            ].map((item) => {
-              const Icon = item.icon;
-              return (
-                <div
-                  key={item.title}
-                  className={`absolute ${item.position} z-10 flex max-w-[155px] items-center gap-2 rounded-2xl border border-[#dce8fb] bg-white/95 px-3 py-2.5 shadow-[0_8px_24px_rgba(20,60,120,0.10)]`}
-                >
-                  <div
-                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#dbeafe] bg-gradient-to-br from-[#eff6ff] to-[#e3eeff] text-[#2563eb]"
-                  >
-                    <Icon size={20} />
-                  </div>
-                  <span className="text-[10px] font-extrabold leading-tight text-slate-900 sm:text-[11px]">
-                    {item.title}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
+  {/* Center logo */}
+  <div className="absolute left-1/2 top-1/2 z-0 flex h-40 w-40 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-[5px] border-white bg-white shadow-[0_0_0_8px_rgba(56,130,246,0.12),0_0_55px_rgba(37,99,235,0.32)] sm:h-48 sm:w-48">
+    <div className="absolute inset-1 rounded-full border border-[#bfdbfe]" />
+    <img
+      src="/awfi-logo.png"
+      alt="AI WorksForce logo"
+      className="relative z-10 h-full w-full scale-110 object-contain p-0 brightness-105 contrast-110 drop-shadow-[0_4px_10px_rgba(15,45,100,0.18)]"
+    />
+  </div>
+
+  {/* Orbit labels */}
+  {[
+    {
+      title: "AI Calling Agent",
+      icon: Phone,
+      position: "left-1/2 top-0 -translate-x-1/2",
+    },
+    {
+      title: "CRM Automation",
+      icon: Database,
+      position: "left-0 top-[23%]",
+    },
+    {
+      title: "AI Chat Agent",
+      icon: MessageSquare,
+      position: "right-0 top-[23%]",
+    },
+    {
+      title: "Workflow Automation",
+      icon: Zap,
+      position: "left-0 bottom-[23%]",
+    },
+    {
+      title: "AI Sales Agent",
+      icon: Users,
+      position: "right-0 bottom-[23%]",
+    },
+    {
+      title: "AI Research Agent",
+      icon: BarChart3,
+      position: "left-[22%] bottom-0 -translate-x-1/2",
+    },
+    {
+      title: "Data Mining Agent",
+      icon: Search,
+      position: "right-[22%] bottom-0 translate-x-1/2",
+    },
+  ].map((item) => {
+    const Icon = item.icon;
+    return (
+      <div
+        key={item.title}
+        className={`absolute ${item.position} z-10 flex w-[145px] items-center gap-2 rounded-2xl border border-[#dce8fb] bg-white/95 px-2.5 py-2.5 shadow-[0_8px_24px_rgba(20,60,120,0.10)] sm:w-[155px] sm:px-3`}
+      >
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#dbeafe] bg-gradient-to-br from-[#eff6ff] to-[#e3eeff] text-[#2563eb]">
+          <Icon size={20} />
+        </div>
+        <span className="text-[10px] font-extrabold leading-tight text-slate-900 sm:text-[11px]">
+          {item.title}
+        </span>
+      </div>
+    );
+  })}
+</div>
+
         </div>
       </section>
 

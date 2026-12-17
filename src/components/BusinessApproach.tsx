@@ -11,6 +11,7 @@ import {
   Settings,
   Database,
   Megaphone,
+  Search,
 } from "lucide-react";
 /* =========================================================
    TYPES
@@ -71,6 +72,11 @@ const services = [
     title: "Business Intelligence",
     description: "Turn data into clear, actionable insights",
     icon: BarChart3,
+  },
+  {
+    title: "Data Mining Agent",
+    description: "Discover, extract and organize valuable business data",
+    icon: Search,
   },
 ];
 
@@ -766,10 +772,9 @@ export default function BusinessApproach() {
             <div className="absolute inset-16 rounded-full border border-[#c9dcfb]" />
             <div className="absolute inset-0 bg-[radial-gradient(circle,rgba(56,130,246,0.13),transparent_65%)]" />
 
-            <div className="absolute left-1/2 top-1/2 flex h-36 w-36 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white bg-gradient-to-br from-[#60a5fa] via-[#3882f6] to-[#1d4ed8] shadow-[0_0_48px_rgba(56,130,246,0.30)] sm:h-40 sm:w-40">
-              <div className="absolute inset-2 rounded-full border border-white/30" />
-                           <img src="/awfi-logo.png" alt="AI WorksForce logo" className="relative z-10 h-full w-full object-contain p-3" />
-
+            <div className="absolute left-1/2 top-1/2 flex h-44 w-44 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-[5px] border-white bg-white shadow-[0_0_0_8px_rgba(56,130,246,0.12),0_0_55px_rgba(37,99,235,0.32)] sm:h-48 sm:w-48">
+              <div className="absolute inset-1 rounded-full border border-[#bfdbfe]" />
+              <img src="/awfi-logo.png" alt="AI WorksForce logo" className="relative z-10 h-full w-full scale-110 object-contain p-0 brightness-105 contrast-110 drop-shadow-[0_4px_10px_rgba(15,45,100,0.18)]" />
             </div>
 
             {[
@@ -802,7 +807,12 @@ export default function BusinessApproach() {
                 title: "AI Research Agent",
                 icon: BarChart3,
                 position: "left-1/2 bottom-0 -translate-x-1/2",
-                          },
+              },
+              {
+                title: "Data Mining Agent",
+                icon: Search,
+                position: "right-0 top-1/2 -translate-y-1/2",
+              },
             ].map((item) => {
               const Icon = item.icon;
               return (

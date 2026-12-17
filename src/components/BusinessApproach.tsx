@@ -3,39 +3,14 @@
 import Link from "next/link";
 import React from "react";
 import {
-  ArrowRight,
-  ChevronDown,
-  ChevronLeft,
-  ChevronRight,
-  Sparkles,
   Phone,
   MessageSquare,
   Users,
   BarChart3,
   Zap,
-  ShieldCheck,
-  Layers,
-  Building2,
-  GraduationCap,
-  HeartPulse,
-  ShoppingCart,
-  BriefcaseBusiness,
   Settings,
   Database,
   Megaphone,
-  Bot,
-  CalendarDays,
-  ClipboardList,
-  Menu,
-  X,
-  PlayCircle,
-  TrendingUp,
-  Quote,
-  Workflow,
-  Headphones,
-  Globe2,
-  FileText,
-  Mail,
 } from "lucide-react";
 /* =========================================================
    TYPES
@@ -45,20 +20,20 @@ type IconProps = {
   className?: string;
 };
 
-type ChallengeCard = {
+type ChallengeCardProps = {
   title: string;
   description: string;
   icon: React.ReactNode;
 };
 
-type ApproachStep = {
+type ApproachStepProps = {
   number: string;
   title: string;
   description: string;
   icon: React.ReactNode;
 };
 
-type SolutionCard = {
+type SolutionCardProps = {
   href: string;
   title: string;
   description: string;
@@ -71,37 +46,31 @@ const services = [
     title: "AI Operations",
     description: "End-to-end business process automation",
     icon: Settings,
-    color: "blue",
   },
   {
     title: "Lead Generation",
     description: "Find & qualify the right leads, 24/7",
     icon: Users,
-    color: "purple",
   },
   {
     title: "Customer Operations",
     description: "24/7 support & engagement",
     icon: MessageSquare,
-    color: "green",
   },
   {
     title: "AI Marketing",
     description: "Create, run & optimize campaigns",
     icon: Megaphone,
-    color: "amber",
   },
   {
     title: "CRM Automation",
     description: "Sync, update & manage leads",
     icon: Database,
-    color: "blue",
   },
   {
     title: "Business Intelligence",
     description: "Turn data into clear, actionable insights",
     icon: BarChart3,
-    color: "purple",
   },
 ];
 
@@ -138,9 +107,9 @@ function GradientIcon({
           y2="22"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0%" stopColor="#00C6FF" />
-          <stop offset="50%" stopColor="#2563EB" />
-          <stop offset="100%" stopColor="#9333EA" />
+          <stop offset="0%" stopColor="#60A5FA" />
+          <stop offset="55%" stopColor="#3882F6" />
+          <stop offset="100%" stopColor="#1D4ED8" />
         </linearGradient>
       </defs>
 
@@ -183,7 +152,7 @@ const PeopleManageIcon = ({ className }: IconProps) => (
 
 const AnalyzeIcon = ({ className }: IconProps) => (
   <GradientIcon className={className}>
-    <rect x="4" y="4" width="20" height="20" rx="3" />
+    <rect x="4" y="4" width="16" height="16" rx="3" />
     <circle cx="12" cy="12" r="3" />
     <path d="M12 7v2" />
     <path d="M12 15v2" />
@@ -354,7 +323,7 @@ const challengeCards: ChallengeCard[] = [
    APPROACH DATA
 ========================================================= */
 
-const approachSteps: ApproachStep[] = [
+const approachSteps: ApproachStepProps[] = [
   {
     number: "01",
     title: "Analyze",
@@ -464,7 +433,7 @@ function ChallengeCard({
   icon,
   title,
   description,
-}: ChallengeCard) {
+}: ChallengeCardProps) {
   return (
     <article
       className="
@@ -521,7 +490,7 @@ function ApproachStep({
   description,
   icon,
   isLast,
-}: ApproachStep & {
+}: ApproachStepProps & {
   isLast?: boolean;
 }) {
   return (
@@ -571,7 +540,7 @@ function ApproachStep({
           {title}
         </h3>
 
-        <p className="mt-1 max-w-[180px] text-sm leading-[1.5] sm:text-base text-[#627294] sm:text-base">
+        <p className="mt-1 max-w-[180px] text-sm leading-[1.5] text-[#627294] sm:text-base">
           {description}
         </p>
       </div>
@@ -607,7 +576,7 @@ function SolutionCard({
   title,
   description,
   featured,
-}: SolutionCard) {
+}: SolutionCardProps) {
   return (
     <article
       className={`
@@ -696,7 +665,6 @@ function SolutionCard({
             leading-[1.5]
             text-[#607093]
             sm:text-base
-            sm:text-sm
             sm:leading-[1.5]
           "
         >
@@ -724,7 +692,7 @@ function SolutionCard({
           transition-all
           duration-200
           hover:gap-2
-          hover:text-[#7437df]
+          hover:text-[#1d4ed8]
           sm:text-lg
         "
       >
@@ -748,15 +716,15 @@ export default function BusinessApproach() {
       ===================================================== */}
 
            {/* PLATFORM SECTION */}
-      <section className="relative mx-auto max-w-[1450px] px-5 pb-8 pt-12 sm:px-8 lg:px-10 lg:pt-16">
+      <section className="relative mx-auto max-w-[1450px] overflow-hidden rounded-[28px] bg-gradient-to-br from-[#f8fbff] via-white to-[#eef5ff] px-5 pb-8 pt-12 sm:px-8 lg:px-10 lg:pt-16">
         <div className="grid items-center gap-8 lg:grid-cols-[1.1fr_0.9fr]">
           <div className="relative z-10">
-            <span className="inline-flex rounded-full  bg-gradient-to-r from-purple-200/50 to-indigo-200/50 px-4 py-1 text-sm  font-bold uppercase tracking-wide text-indigo-700">
+            <span className="inline-flex rounded-full border border-[#d8e6ff] bg-[#eaf2ff] px-4 py-1 text-sm font-bold uppercase tracking-wide text-[#245fc7]">
               Our Platform
             </span>
 
-            <h2 className="mt-4 max-w-[560px] text-3xl font-black font-bold leading-[1.12] tracking-normal text-[#10183e] sm:text-4xl lg:text-[42px]">
-              A Complete <span className="text-brand-gradient">AI Workforce</span>
+            <h2 className="mt-4 max-w-[560px] text-3xl font-black leading-[1.12] tracking-normal text-[#0a1428] sm:text-4xl lg:text-[42px]">
+              A Complete <span className="bg-gradient-to-r from-[#3882f6] to-[#1d4ed8] bg-clip-text text-transparent">AI Workforce</span>
               <br className="hidden sm:block" /> for Your Business
             </h2>
 
@@ -771,26 +739,18 @@ export default function BusinessApproach() {
                 return (
                   <div
                     key={service.title}
-                    className="group flex min-h-[68px] items-center gap-3 rounded-2xl border border-indigo-100/80 bg-white/65 p-3 transition hover:-translate-y-1 hover:bg-white hover:shadow-brand-card"
+                    className="group flex min-h-[68px] items-center gap-3 rounded-2xl border border-[#dce7f7] bg-white/90 p-3 shadow-[0_5px_18px_rgba(22,63,125,0.045)] transition duration-300 hover:-translate-y-1 hover:border-[#a9c8fb] hover:bg-white hover:shadow-[0_12px_28px_rgba(30,80,160,0.10)]"
                   >
                     <div
-                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
-                        service.color === "purple"
-                          ? "bg-purple-100 text-purple-700"
-                          : service.color === "blue"
-                            ? "bg-blue-100 text-blue-700"
-                            : service.color === "green"
-                              ? "bg-emerald-100 text-emerald-600"
-                              : "bg-orange-100 text-orange-600"
-                      }`}
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#dbeafe] bg-gradient-to-br from-[#eff6ff] to-[#e3eeff] text-[#2563eb]"
                     >
-                      <Icon size={22} fill="currentColor" />
+                      <Icon size={21} strokeWidth={1.9} />
                     </div>
                     <div>
-                      <h3 className="text-[13px] font-bold text-slate-900">
+                      <h3 className="text-[13px] font-bold text-[#10264a]">
                         {service.title}
                       </h3>
-                      <p className="mt-0.5 text-[12px] leading-[1.4] text-slate-600">
+                      <p className="mt-0.5 text-[12px] leading-[1.4] text-[#60738f]">
                         {service.description}
                       </p>
                     </div>
@@ -802,13 +762,13 @@ export default function BusinessApproach() {
 
           {/* Platform orbit illustration */}
           <div className="relative mx-auto flex min-h-[350px] w-full max-w-[540px] items-center justify-center sm:min-h-[420px]">
-            <div className="absolute inset-10 rounded-full border border-dashed border-indigo-300/80" />
-            <div className="absolute inset-16 rounded-full border border-indigo-200/50" />
-            <div className="absolute inset-0 bg-[radial-gradient(circle,rgba(99,102,241,0.10),transparent_65%)]" />
+            <div className="absolute inset-10 rounded-full border border-dashed border-[#9bbcf2]" />
+            <div className="absolute inset-16 rounded-full border border-[#c9dcfb]" />
+            <div className="absolute inset-0 bg-[radial-gradient(circle,rgba(56,130,246,0.13),transparent_65%)]" />
 
-            <div className="absolute left-1/2 top-1/2 flex h-36 w-36 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white bg-gradient-to-br from-indigo-500 via-blue-600 to-purple-700 shadow-[0_0_50px_rgba(79,70,229,0.45)] sm:h-40 sm:w-40">
+            <div className="absolute left-1/2 top-1/2 flex h-36 w-36 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white bg-gradient-to-br from-[#60a5fa] via-[#3882f6] to-[#1d4ed8] shadow-[0_0_48px_rgba(56,130,246,0.30)] sm:h-40 sm:w-40">
               <div className="absolute inset-2 rounded-full border border-white/30" />
-                           <img src="/awfi-logo.png" className="h-full w-full object-contain" />
+                           <img src="/awfi-logo.png" alt="AI WorksForce logo" className="relative z-10 h-full w-full object-contain p-3" />
 
             </div>
 
@@ -817,55 +777,41 @@ export default function BusinessApproach() {
                 title: "AI Calling Agent",
                 icon: Phone,
                 position: "left-1/2 top-0 -translate-x-1/2",
-                color: "purple",
-              },
+                          },
               {
                 title: "CRM Automation",
                 icon: Database,
                 position: "left-0 top-[20%]",
-                color: "green",
-              },
+                          },
               {
                 title: "AI Chat Agent",
                 icon: MessageSquare,
                 position: "right-0 top-[20%]",
-                color: "blue",
-              },
+                          },
               {
                 title: "Workflow Automation",
                 icon: Zap,
                 position: "left-0 bottom-[20%]",
-                color: "orange",
               },
               {
                 title: "AI Sales Agent",
                 icon: Users,
                 position: "right-0 bottom-[20%]",
-                color: "green",
-              },
+                          },
               {
                 title: "AI Research Agent",
                 icon: BarChart3,
                 position: "left-1/2 bottom-0 -translate-x-1/2",
-                color: "purple",
-              },
+                          },
             ].map((item) => {
               const Icon = item.icon;
               return (
                 <div
                   key={item.title}
-                  className={`absolute ${item.position} z-10 flex max-w-[155px] items-center gap-2 rounded-2xl border border-white bg-white/95 px-3 py-2.5 shadow-brand-card`}
+                  className={`absolute ${item.position} z-10 flex max-w-[155px] items-center gap-2 rounded-2xl border border-[#dce8fb] bg-white/95 px-3 py-2.5 shadow-[0_8px_24px_rgba(20,60,120,0.10)]`}
                 >
                   <div
-                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
-                      item.color === "purple"
-                        ? "bg-purple-100 text-purple-700"
-                        : item.color === "green"
-                          ? "bg-emerald-100 text-emerald-600"
-                          : item.color === "blue"
-                            ? "bg-blue-100 text-blue-700"
-                            : "bg-orange-100 text-orange-600"
-                    }`}
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#dbeafe] bg-gradient-to-br from-[#eff6ff] to-[#e3eeff] text-[#2563eb]"
                   >
                     <Icon size={20} />
                   </div>
@@ -965,8 +911,8 @@ The AWFI Engine™ analyzes your business, identifies the ideal mix of AI, autom
                   gap-2
                   rounded-full
                   bg-gradient-to-r
-                  from-[#159cf5]
-                  to-[#7c3aed]
+                  from-[#3882f6]
+                  to-[#1d4ed8]
                   px-4
                   py-2
                   text-sm

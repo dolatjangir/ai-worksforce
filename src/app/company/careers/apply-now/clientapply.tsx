@@ -2,53 +2,30 @@
 
 import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
-import { useSearchParams } from "next/navigation";
 import { ArrowRight, BookOpen, ChartNoAxesColumnIncreasing, Heart, Mail, Rocket, Users, BriefcaseBusiness, Upload, CheckCircle2 } from "lucide-react";
 
 const perks=[{icon:Rocket,title:'Work on Real Impact',text:'Be part of projects that solve real business challenges with AI.'},{icon:BookOpen,title:'Continuous Learning',text:'Access to training, mentorship, and the latest AI tools and technologies.'},{icon:Users,title:'Inclusive Culture',text:'A supportive, diverse, and collaborative environment.'},{icon:ChartNoAxesColumnIncreasing,title:'Growth Opportunities',text:'Clear career paths and opportunities to take on new challenges.'},{icon:Heart,title:'Work-Life Balance',text:'Flexible work options and a culture that values your well-being.'}];
 
-const jobs = [
-  {
-    title: "AI/ML Engineer",
-    slug: "ai-ml-engineer",
-    department: "Engineering",
-    location: "Bengaluru, India (Hybrid)",
-    type: "Full-time",
-  },
-  {
-    title: "AI Operator",
-    slug: "ai-operator",
-    department: "Operations",
-    location: "Remote / India",
-    type: "Full-time",
-  },
-  {
-    title: "AI Specialist",
-    slug: "ai-specialist",
-    department: "AI Solutions",
-    location: "Jaipur, India (Hybrid)",
-    type: "Full-time",
-  },
-  {
-    title: "Digital Marketing Specialist",
-    slug: "digital-marketing-specialist",
-    department: "Marketing",
-    location: "Remote / India",
-    type: "Full-time",
-  },
+type Job = {
+  id: string;
+  title: string;
+  slug: string;
+  department: string;
+  location: string;
+  type: string;
+  workMode: string | null;
+  experience: string | null;
+  salary: string | null;
+};
 
-  // Add your other two roles here
-];
+type ApplyNowProps = {
+  job: Job;
+  jobs: Job[];
+};
+
 const input='mt-2 w-full rounded-md border border-slate-200 bg-white px-3 py-2.5 sm:px-4 sm:py-3 text-sm sm:text-base text-[var(--color-heading)] placeholder:text-slate-500 focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue/15';
-function ApplicationForm() {
-  const searchParams = useSearchParams();
-
-  const initialSlug = searchParams.get("job");
-
-  const initialJob =
-    jobs.find((item) => item.slug === initialSlug) ?? jobs[0];
-
-  const [jobSlug, setJobSlug] = useState(initialJob.slug);
+function ApplicationForm({ job, jobs }: ApplyNowProps) {
+  const [jobSlug, setJobSlug] = useState(job.slug);
   const [changing, setChanging] = useState(false);
   const [file, setFile] = useState<File | null>(null);
   const [error, setError] = useState("");
@@ -59,7 +36,7 @@ function ApplicationForm() {
   const busyRef = useRef(false);
 
   const selectedJob =
-    jobs.find((item) => item.slug === jobSlug) ?? jobs[0];
+    jobs.find((item) => item.slug === jobSlug) ?? job;
 
   function selectFile(file: File | null) {
     setError("");
@@ -458,7 +435,7 @@ data.set("jobSlug", selectedJob.slug);
   );
 }
 
-export default function ApplyNow() {
+export default function ApplyNow({ job, jobs }: ApplyNowProps) {
    
   return (<main>
 <section
@@ -548,7 +525,7 @@ export default function ApplyNow() {
 <section className="bg-linear-to-b from-white to-brand-blue-soft/35">
 <div className="mx-auto grid max-w-7xl items-start gap-5 px-5 py-11 sm:px-7 lg:grid-cols-[1.6fr_1fr] lg:px-8 lg:py-14">
     <div className="rounded-xl border border-blue-50 bg-white p-5 shadow-[0_4px_24px_rgba(24,74,140,0.04)] sm:p-6 lg:p-8">
-        <ApplicationForm/>
+        <ApplicationForm job={job} jobs={jobs} />
         </div>
         <aside className="space-y-6 sm:space-y-7">
             <section className="rounded-xl border border-blue-50 bg-white p-5 shadow-[0_4px_24px_rgba(24,74,140,0.04)] sm:p-6 lg:p-8">

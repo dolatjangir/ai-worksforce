@@ -16,7 +16,6 @@ import {
   FileText,
   ImagePlus,
   BriefcaseBusiness,
-  ChevronDown,
   LockKeyhole,
   X,
   Sparkles,
@@ -26,6 +25,7 @@ import {
   ShieldCheck,
   Zap,
   TrendingUp,
+  Plus,
 } from "lucide-react";
 import Link from "next/link";
 import { signIn } from "next-auth/react";
@@ -337,6 +337,24 @@ export default function RegisterPage() {
   const [showCropper, setShowCropper] = useState(false);
   const [isCropping, setIsCropping] = useState(false);
 
+  const [references, setReferences] = useState([{ id: 0, name: "", phone: "" }]);
+  const nextReferenceId = useRef(1);
+
+  const addReference = () => {
+    const id = nextReferenceId.current++;
+    setReferences((current) => [...current, { id, name: "", phone: "" }]);
+  };
+
+  const removeReference = (id: number) => {
+    setReferences((current) => current.filter((item) => item.id !== id));
+  };
+
+  const updateReference = (id: number, field: "name" | "phone", value: string) => {
+    setReferences((current) =>
+      current.map((item) => (item.id === id ? { ...item, [field]: value } : item))
+    );
+  };
+
   const [companyState, companyAction, isCompanyPending] = useActionState(
     companyRegisterAction,
     initialState
@@ -373,6 +391,11 @@ export default function RegisterPage() {
       formData.delete("profileImage");
     }
 
+    const filledReferences = references
+      .map(({ name, phone }) => ({ name: name.trim(), phone: phone.trim() }))
+      .filter((item) => item.name || item.phone);
+    formData.set("references", JSON.stringify(filledReferences));
+
     startTransition(() => {
       jobSeekerAction(formData);
     });
@@ -390,6 +413,7 @@ export default function RegisterPage() {
       setResume(null);
       setProfileImage(null);
       setImagePreview(null);
+      setReferences([{ id: 0, name: "", phone: "" }]);
     }
   }, [jobSeekerState]);
 
@@ -881,7 +905,7 @@ export default function RegisterPage() {
 
                 <div className="flex flex-1 flex-col gap-4">
                   <div className="flex flex-1 flex-col">
-                    <label className={labelClass}>Project Details *</label>
+                    <label className={labelClass}>Project Details </label>
                     <textarea
                       required
                       name="projectDescription"
@@ -892,7 +916,7 @@ export default function RegisterPage() {
                   </div>
 
                   <div>
-                    <label className={labelClass}>Expert Skills Required *</label>
+                    <label className={labelClass}>Expert Skills Required</label>
                     <textarea
                       required
                       name="expertSkillsRequired"
@@ -935,7 +959,7 @@ export default function RegisterPage() {
             <div className="grid flex-1 gap-4 px-5 py-6 sm:grid-cols-2 sm:px-8 lg:px-10">
               {/* PROFILE IMAGE (Full Row Expanded Area) */}
               <div className="sm:col-span-2">
-                <label className={labelClass}>Profile Image *</label>
+                <label className={labelClass}>Profile Image</label>
 
                 <div className="flex flex-col items-center gap-4 rounded-xl border border-dashed border-blue-200 bg-[#f7fbff] p-5 sm:flex-row">
                   <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border-4 border-white bg-blue-100 shadow-sm">
@@ -1031,32 +1055,27 @@ export default function RegisterPage() {
                 />
               </div>
 
-              {/* KNOWLEDGE LEVEL & TECHNICAL SKILLS */}
+              {/* PASSWORD & TECHNICAL SKILLS */}
               <div>
-                <label className={labelClass}>Knowledge Level *</label>
+                <label className={labelClass}>Create Password *</label>
                 <div className="relative">
-                  <select
-                    name="knowledgeLevel"
-                    defaultValue=""
-                    className={`${inputClass} appearance-none pr-10`}
-                  >
-                    <option value="" disabled>
-                      Select your knowledge level
-                    </option>
-                    <option value="Basic">Basic</option>
-                    <option value="Intermediate">Intermediate</option>
-                    <option value="Expert">Expert</option>
-                  </select>
-
-                  <ChevronDown
+                  <LockKeyhole
                     size={17}
-                    className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-slate-400"
+                    className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+                  />
+                  <input
+                    required
+                    type="password"
+                    name="password"
+                    minLength={8}
+                    placeholder="Minimum 8 characters"
+                    className={`${inputClass} pl-11`}
                   />
                 </div>
               </div>
 
               <div>
-                <label className={labelClass}>Technical Skills *</label>
+                <label className={labelClass}>Technical Skills </label>
                 <input
                   name="skills"
                   placeholder="e.g. React, Python, JavaScript, AI/ML"
@@ -1066,7 +1085,7 @@ export default function RegisterPage() {
 
               {/* PROJECTS */}
               <div className="sm:col-span-2">
-                <label className={labelClass}>Projects *</label>
+                <label className={labelClass}>Projects</label>
                 <textarea
                   name="projects"
                   rows={3}
@@ -1077,7 +1096,7 @@ export default function RegisterPage() {
 
               {/* RESUME UPLOAD (Original Position, Full Row Expanded Area) */}
               <div className="sm:col-span-2">
-                <label className={labelClass}>Upload Resume *</label>
+                <label className={labelClass}>Upload Resume</label>
 
                 <div className="flex flex-col items-center gap-4 rounded-xl border border-dashed border-blue-200 bg-[#f7fbff] p-5 sm:flex-row">
                   <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-[#0876ed]">
@@ -1139,7 +1158,7 @@ export default function RegisterPage() {
 
               {/* DESCRIPTION */}
               <div className="sm:col-span-2">
-                <label className={labelClass}>About Yourself / Description *</label>
+                <label className={labelClass}>About Yourself / Description</label>
                 <textarea
                   name="description"
                   rows={4}
@@ -1148,22 +1167,60 @@ export default function RegisterPage() {
                 />
               </div>
 
-              {/* PASSWORD */}
-              <div className="sm:col-span-2">
-                <label className={labelClass}>Create Password *</label>
-                <div className="relative">
-                  <LockKeyhole
-                    size={17}
-                    className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
-                  />
-                  <input
-                    required
-                    type="password"
-                    name="password"
-                    minLength={8}
-                    placeholder="Minimum 8 characters"
-                    className={`${inputClass} pl-11`}
-                  />
+              {/* REFERENCE ID */}
+              <div className="border-t border-slate-100 pt-5 sm:col-span-2">
+                <div className="mb-4 flex items-center gap-2">
+                  <UsersRound size={19} className="text-[#0876ed]" />
+                  <h3 className="font-bold text-[#071744]">Reference ID</h3>
+                </div>
+
+                <div className="flex flex-col gap-4">
+                  {references.map((reference, index) => (
+                    <div
+                      key={reference.id}
+                      className="grid grid-cols-[1fr_auto] items-end gap-4 sm:grid-cols-[1fr_1fr_auto]"
+                    >
+                      <div className="col-span-2 sm:col-span-1">
+                        <label htmlFor={`reference-name-${reference.id}`} className={labelClass}>
+                          Name
+                        </label>
+                        <input
+                          id={`reference-name-${reference.id}`}
+                          value={reference.name}
+                          required={Boolean(reference.phone)}
+                          onChange={(e) => updateReference(reference.id, "name", e.target.value)}
+                          placeholder="Enter reference name"
+                          className={inputClass}
+                        />
+                      </div>
+
+                      <div>
+                        <label htmlFor={`reference-phone-${reference.id}`} className={labelClass}>
+                          Phone Number
+                        </label>
+                        <input
+                          id={`reference-phone-${reference.id}`}
+                          type="tel"
+                          value={reference.phone}
+                          required={Boolean(reference.name)}
+                          onChange={(e) => updateReference(reference.id, "phone", e.target.value)}
+                          placeholder="+91 00000 00000"
+                          className={inputClass}
+                        />
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          index === 0 ? addReference() : removeReference(reference.id)
+                        }
+                        aria-label={index === 0 ? "Add another reference" : "Remove reference"}
+                        className="flex size-[46px] items-center justify-center rounded-xl border border-[#0876ed] text-[#0876ed] transition hover:bg-blue-50"
+                      >
+                        {index === 0 ? <Plus size={18} /> : <X size={18} />}
+                      </button>
+                    </div>
+                  ))}
                 </div>
               </div>
             </div>

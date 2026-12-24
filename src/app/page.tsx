@@ -1,4 +1,3 @@
-
 import Home from "@/components/home";
 import { generateSEOMetadata } from "../../lib/seometadata";
 import { getPageBlogs } from "../../lib/blogs";
@@ -6,6 +5,7 @@ import { prisma } from "../../lib/prisma";
 import RelatedBlogs from "@/components/related-blogs";
 
 export const generateMetadata = generateSEOMetadata;
+export const dynamic = "force-dynamic";
 
 export default async function Page() {
   const [blogs, jobseekers] = await Promise.all([
@@ -15,6 +15,7 @@ export default async function Page() {
       where: {
         isActive: true,
         role: "JOBSEEKER",
+        approvalStatus: "APPROVED",
       },
       select: {
         id: true,
@@ -32,22 +33,19 @@ export default async function Page() {
     }),
   ]);
 
- const developers = jobseekers.map((jobseeker) => ({
-  id: jobseeker.id,
-  name: jobseeker.fullName,
-  image: jobseeker.profileImage || "/default-avatar.png",
-  role: jobseeker.qualification,
-
-  knowledgeLevel: String(jobseeker.knowledgeLevel ?? ""),
-
-  description: jobseeker.description || "No description available.",
-
-  skills: Array.isArray(jobseeker.skills)
-    ? jobseeker.skills.filter(
-        (skill): skill is string => typeof skill === "string"
-      )
-    : [],
-}));
+  const developers = jobseekers.map((jobseeker) => ({
+    id: jobseeker.id,
+    name: jobseeker.fullName,
+    image: jobseeker.profileImage || "/default-avatar.png",
+    role: jobseeker.qualification || "Candidate",
+    knowledgeLevel: String(jobseeker.knowledgeLevel ?? ""),
+    description: jobseeker.description || "No description available.",
+    skills: Array.isArray(jobseeker.skills)
+      ? jobseeker.skills.filter(
+          (skill): skill is string => typeof skill === "string"
+        )
+      : [],
+  }));
 
   return (
     <>

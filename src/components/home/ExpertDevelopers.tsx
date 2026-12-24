@@ -1,4 +1,3 @@
-
 import { prisma } from "../../../lib/prisma";
 import ExpertDevelopersClient from "./ExpertDevelopersClient";
 
@@ -9,6 +8,7 @@ export default async function ExpertDevelopers() {
     where: {
       isActive: true,
       role: "JOBSEEKER",
+      approvalStatus: "APPROVED",
     },
     select: {
       id: true,
@@ -29,7 +29,7 @@ export default async function ExpertDevelopers() {
     id: jobseeker.id,
     name: jobseeker.fullName,
     image: jobseeker.profileImage || "/default-avatar.png",
-    role: jobseeker.qualification,
+    role: jobseeker.qualification || "Candidate",
     knowledgeLevel: jobseeker.knowledgeLevel,
     description: jobseeker.description || "No description available.",
     skills: Array.isArray(jobseeker.skills)

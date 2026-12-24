@@ -70,7 +70,11 @@ export default function DashboardLayoutClient({
       label: "Contact-Us Requirements",
       icon: UsersRound,
     },
-   
+    {
+      path: "/admin-dashboard/candidates",
+      label: "Candidates Approval",
+      icon: Users,
+    },
     {
       path: "/admin-dashboard/jobs",
       label: "Jobs Management",

@@ -1,4 +1,3 @@
-
 import { NextRequest, NextResponse } from "next/server";
 import { Readable } from "node:stream";
 import { Prisma } from "@prisma/client";
@@ -36,13 +35,22 @@ const jobseekerSchema = z.object({
   fullName: z.string().trim().min(2).max(160),
   email: z.string().trim().email().max(254),
   phone: z.string().trim().min(7).max(30),
-  qualification: z.string().trim().min(2).max(200),
   password: z.string().min(8).max(72),
 
   // Optional fields
+  qualification: z.string().trim().max(200).nullable().default(null),
   knowledgeLevel: z.string().trim().max(100).default(""),
   skills: z.array(z.string().trim().min(1)).default([]),
   projects: z.array(z.unknown()).default([]),
+  references: z
+    .array(
+      z.object({
+        name: z.string().trim().min(2).max(160),
+        phone: z.string().trim().min(7).max(30),
+      })
+    )
+    .max(10)
+    .default([]),
   description: z.string().trim().max(5000).default(""),
   profileImage: z.string().url().nullable().default(null),
 });
@@ -158,12 +166,13 @@ export async function POST(request: NextRequest) {
 
     const skills = parseJsonArray(formData.get("skills"));
     const projects = parseJsonArray(formData.get("projects"));
+    const references = parseJsonArray(formData.get("references"));
 
-    if (!skills || !projects) {
+    if (!skills || !projects || !references) {
       return NextResponse.json(
         {
           success: false,
-          message: "Skills or projects data is invalid.",
+          message: "Skills, projects or references data is invalid.",
         },
         { status: 400 }
       );
@@ -174,12 +183,13 @@ export async function POST(request: NextRequest) {
       fullName: textValue(formData.get("fullName"), 160),
       email: textValue(formData.get("email"), 254).toLowerCase(),
       phone: textValue(formData.get("phone"), 30),
-      qualification: textValue(formData.get("qualification"), 200),
 
       // Optional fields
+      qualification: textValue(formData.get("qualification"), 200) || null,
       knowledgeLevel: textValue(formData.get("knowledgeLevel"), 100),
       skills,
       projects,
+      references,
       description: textValue(formData.get("description"), 5000),
 
       // Password must not be trimmed
@@ -218,6 +228,7 @@ export async function POST(request: NextRequest) {
       knowledgeLevel,
       skills: validatedSkills,
       projects: validatedProjects,
+      references: validatedReferences,
       description,
       password,
       profileImage,
@@ -435,13 +446,14 @@ export async function POST(request: NextRequest) {
         fullName,
         email,
         phone,
-        qualification,
         passwordHash,
 
         // Optional fields
+        qualification,
         knowledgeLevel,
         skills: validatedSkills as Prisma.InputJsonValue,
         projects: validatedProjects as Prisma.InputJsonValue,
+        references: validatedReferences as Prisma.InputJsonValue,
         description,
 
         // Optional profile image
@@ -468,6 +480,7 @@ export async function POST(request: NextRequest) {
         knowledgeLevel: true,
         skills: true,
         projects: true,
+        references: true,
         description: true,
         profileImage: true,
 

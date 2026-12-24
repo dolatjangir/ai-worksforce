@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
@@ -19,8 +18,8 @@ type Developer = {
   id: string;
   name: string;
   image: string | null;
-  qualification: string;
-  knowledgeLevel: string;
+  qualification: string | null;
+  knowledgeLevel: string | null;
   skills: string[];
   description: string;
   joinedAt: string;
@@ -90,7 +89,7 @@ export default function DevelopersPage() {
         ...new Set(
           developers
             .map((d) => d.qualification)
-            .filter(Boolean)
+            .filter((value): value is string => Boolean(value))
         ),
       ].sort(),
     [developers]
@@ -103,7 +102,7 @@ export default function DevelopersPage() {
         ...new Set(
           developers
             .map((d) => d.knowledgeLevel)
-            .filter(Boolean)
+            .filter((value): value is string => Boolean(value))
         ),
       ].sort(),
     [developers]
@@ -127,9 +126,9 @@ export default function DevelopersPage() {
     return developers.filter((developer) => {
       const matchesSearch =
         developer.name.toLowerCase().includes(query) ||
-        developer.qualification.toLowerCase().includes(query) ||
-        developer.knowledgeLevel.toLowerCase().includes(query) ||
-        developer.description.toLowerCase().includes(query) ||
+        (developer.qualification || "").toLowerCase().includes(query) ||
+        (developer.knowledgeLevel || "").toLowerCase().includes(query) ||
+        (developer.description || "").toLowerCase().includes(query) ||
         developer.skills.some((skill) =>
           skill.toLowerCase().includes(query)
         );
@@ -543,20 +542,22 @@ export default function DevelopersPage() {
                   <p className="mt-2 flex items-center gap-1.5 text-xs font-semibold text-[#0876ed]">
                     <GraduationCap size={15} />
                     <span className="truncate">
-                      {developer.qualification}
+                      {developer.qualification || "Candidate"}
                     </span>
                   </p>
 
                   {/* KNOWLEDGE LEVEL */}
-                  <div className="mt-2 flex items-center gap-2 text-xs text-slate-500">
+                  {developer.knowledgeLevel && (
+                    <div className="mt-2 flex items-center gap-2 text-xs text-slate-500">
 
-                    <BriefcaseBusiness size={14} />
+                      <BriefcaseBusiness size={14} />
 
-                    <span className="font-semibold text-slate-700">
-                      {developer.knowledgeLevel}
-                    </span>
+                      <span className="font-semibold text-slate-700">
+                        {developer.knowledgeLevel}
+                      </span>
 
-                  </div>
+                    </div>
+                  )}
 
                   {/* DESCRIPTION */}
                   <p className="mt-2 line-clamp-2 min-h-10 text-xs leading-5 text-slate-500">

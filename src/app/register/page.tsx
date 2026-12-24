@@ -905,7 +905,7 @@ export default function RegisterPage() {
 
                 <div className="flex flex-1 flex-col gap-4">
                   <div className="flex flex-1 flex-col">
-                    <label className={labelClass}>Project Details </label>
+                    <label className={labelClass}>Project Details *</label>
                     <textarea
                       required
                       name="projectDescription"
@@ -916,7 +916,7 @@ export default function RegisterPage() {
                   </div>
 
                   <div>
-                    <label className={labelClass}>Expert Skills Required</label>
+                    <label className={labelClass}>Expert Skills Required *</label>
                     <textarea
                       required
                       name="expertSkillsRequired"
@@ -959,7 +959,7 @@ export default function RegisterPage() {
             <div className="grid flex-1 gap-4 px-5 py-6 sm:grid-cols-2 sm:px-8 lg:px-10">
               {/* PROFILE IMAGE (Full Row Expanded Area) */}
               <div className="sm:col-span-2">
-                <label className={labelClass}>Profile Image</label>
+                <label className={labelClass}>Profile Image *</label>
 
                 <div className="flex flex-col items-center gap-4 rounded-xl border border-dashed border-blue-200 bg-[#f7fbff] p-5 sm:flex-row">
                   <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border-4 border-white bg-blue-100 shadow-sm">
@@ -1046,9 +1046,8 @@ export default function RegisterPage() {
               </div>
 
               <div>
-                <label className={labelClass}>Qualification *</label>
+                <label className={labelClass}>Qualification</label>
                 <input
-                  required
                   name="qualification"
                   placeholder="e.g. BCA, MCA, B.Tech"
                   className={inputClass}
@@ -1075,7 +1074,7 @@ export default function RegisterPage() {
               </div>
 
               <div>
-                <label className={labelClass}>Technical Skills </label>
+                <label className={labelClass}>Technical Skills *</label>
                 <input
                   name="skills"
                   placeholder="e.g. React, Python, JavaScript, AI/ML"
@@ -1085,7 +1084,7 @@ export default function RegisterPage() {
 
               {/* PROJECTS */}
               <div className="sm:col-span-2">
-                <label className={labelClass}>Projects</label>
+                <label className={labelClass}>Projects *</label>
                 <textarea
                   name="projects"
                   rows={3}
@@ -1096,7 +1095,7 @@ export default function RegisterPage() {
 
               {/* RESUME UPLOAD (Original Position, Full Row Expanded Area) */}
               <div className="sm:col-span-2">
-                <label className={labelClass}>Upload Resume</label>
+                <label className={labelClass}>Upload Resume *</label>
 
                 <div className="flex flex-col items-center gap-4 rounded-xl border border-dashed border-blue-200 bg-[#f7fbff] p-5 sm:flex-row">
                   <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-[#0876ed]">
@@ -1158,7 +1157,7 @@ export default function RegisterPage() {
 
               {/* DESCRIPTION */}
               <div className="sm:col-span-2">
-                <label className={labelClass}>About Yourself / Description</label>
+                <label className={labelClass}>About Yourself / Description *</label>
                 <textarea
                   name="description"
                   rows={4}

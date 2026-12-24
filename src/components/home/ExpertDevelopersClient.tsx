@@ -195,7 +195,7 @@ export default function ExpertDevelopersClient({ developers }: Props) {
                     {skill}
                   </span>
                 ))}
-              </div>
+              </div> 
             </div>
 
             <Link

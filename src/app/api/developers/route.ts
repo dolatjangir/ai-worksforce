@@ -1,4 +1,3 @@
-
 import { NextResponse } from "next/server";
 import { prisma } from "../../../../lib/prisma";
 
@@ -10,6 +9,7 @@ export async function GET() {
       where: {
         isActive: true,
         role: "JOBSEEKER",
+        approvalStatus: "APPROVED",
       },
       select: {
         id: true,

@@ -1,4 +1,3 @@
-
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import {
@@ -13,6 +12,8 @@ import {
   MapPin,
 } from "lucide-react";
 import { prisma } from "../../../../lib/prisma";
+
+export const dynamic = "force-dynamic";
 
 type Project = {
   title?: string;
@@ -56,6 +57,7 @@ export default async function DeveloperProfilePage({
       id,
       isActive: true,
       role: "JOBSEEKER",
+      approvalStatus: "APPROVED",
     },
     select: {
       id: true,
@@ -70,7 +72,7 @@ export default async function DeveloperProfilePage({
     },
   });
 
-  // Show 404 if profile does not exist
+  // Show 404 if profile does not exist or is not approved
   if (!developer) {
     notFound();
   }
@@ -148,15 +150,17 @@ export default async function DeveloperProfilePage({
               </h1>
 
               <p className="mt-3 text-base text-slate-300">
-                {developer.qualification}
+                {developer.qualification || "Candidate"}
               </p>
 
               <div className="mt-4 flex flex-wrap justify-center gap-4 text-sm text-slate-300 sm:justify-start">
 
-                <span className="flex items-center gap-2">
-                  <GraduationCap size={17} className="text-blue-400" />
-                  {developer.knowledgeLevel}
-                </span>
+                {developer.knowledgeLevel && (
+                  <span className="flex items-center gap-2">
+                    <GraduationCap size={17} className="text-blue-400" />
+                    {developer.knowledgeLevel}
+                  </span>
+                )}
 
                 <span className="flex items-center gap-2">
                   <CalendarDays size={16} className="text-blue-400" />
@@ -221,7 +225,7 @@ export default async function DeveloperProfilePage({
               <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
 
                 <h3 className="font-bold text-[#071744]">
-                  {developer.qualification}
+                  {developer.qualification || "Not specified"}
                 </h3>
 
                 <p className="mt-2 text-sm text-slate-500">
@@ -423,30 +427,32 @@ export default async function DeveloperProfilePage({
                     </p>
 
                     <p className="mt-1 text-sm font-semibold text-[#071744]">
-                      {developer.qualification}
+                      {developer.qualification || "Not specified"}
                     </p>
                   </div>
 
                 </div>
 
-                <div className="flex items-start gap-3">
+                {developer.knowledgeLevel && (
+                  <div className="flex items-start gap-3">
 
-                  <BriefcaseBusiness
-                    size={19}
-                    className="mt-0.5 text-[#0876ed]"
-                  />
+                    <BriefcaseBusiness
+                      size={19}
+                      className="mt-0.5 text-[#0876ed]"
+                    />
 
-                  <div>
-                    <p className="text-xs text-slate-400">
-                      Knowledge Level
-                    </p>
+                    <div>
+                      <p className="text-xs text-slate-400">
+                        Knowledge Level
+                      </p>
 
-                    <p className="mt-1 text-sm font-semibold text-[#071744]">
-                      {developer.knowledgeLevel}
-                    </p>
+                      <p className="mt-1 text-sm font-semibold text-[#071744]">
+                        {developer.knowledgeLevel}
+                      </p>
+                    </div>
+
                   </div>
-
-                </div>
+                )}
 
                 <div className="flex items-start gap-3">
 

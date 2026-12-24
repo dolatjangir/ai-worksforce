@@ -109,7 +109,7 @@ model Jobseeker {
   resumeMimeType String? @db.VarChar(100)
   resumeSize     Int?
   resumeViewLink String? @db.Text
-
+  adminComment String? @db.Text
   description String? @db.Text
 
   // Account information

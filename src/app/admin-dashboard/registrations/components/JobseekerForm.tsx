@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useActionState, useEffect } from "react";
@@ -15,9 +14,10 @@ type JobseekerData = {
   fullName: string;
   email: string;
   phone: string;
-  qualification: string;
-  knowledgeLevel: string;
-  description: string;
+  qualification: string | null;
+  knowledgeLevel: string | null;
+  description: string | null;
+  adminComment: string | null;
 };
 
 type Props = {
@@ -157,6 +157,7 @@ export default function JobseekerForm({
             className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none focus:border-blue-500"
           >
             <option value="">Select knowledge level</option>
+            <option value="Basic">Basic</option>
             <option value="Beginner">Beginner</option>
             <option value="Intermediate">Intermediate</option>
             <option value="Advanced">Advanced</option>
@@ -198,6 +199,29 @@ export default function JobseekerForm({
             className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none focus:border-blue-500"
           />
         </div>
+
+        {editing && (
+          <div className="sm:col-span-2">
+            <label
+              htmlFor="adminComment"
+              className="mb-2 block text-sm font-medium text-gray-700"
+            >
+              Admin Comment
+            </label>
+            <textarea
+              id="adminComment"
+              name="adminComment"
+              rows={3}
+              maxLength={2000}
+              defaultValue={jobseeker?.adminComment || ""}
+              placeholder="Write a private note about this jobseeker..."
+              className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none focus:border-blue-500"
+            />
+            <p className="mt-1 text-xs text-gray-400">
+              Only for admins. Not shown on the public website.
+            </p>
+          </div>
+        )}
       </div>
 
       <div className="flex justify-end gap-3 border-t border-gray-100 pt-5">

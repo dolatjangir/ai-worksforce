@@ -141,7 +141,7 @@ export default function AdminCandidatesPage() {
   ];
 
   return (
-    <div className="w-full min-w-0">
+    <div className="w-full min-w-0 py-4 px-6">
       {/* HEADER */}
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>

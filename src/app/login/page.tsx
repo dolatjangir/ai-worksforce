@@ -460,35 +460,32 @@ export default function AIWorksForceLogin({
         className="login-panel h-full min-w-0 overflow-y-auto overscroll-contain bg-white"
       >
         <div className="mx-auto flex min-h-full w-full max-w-xl flex-col px-5 pt-6 sm:px-10">
-          {/* Highlighted Register link */}
-          <div className="mb-3 flex shrink-0 flex-wrap items-center justify-end gap-3">
-            <p className="text-[16px] font-medium text-[#23315f] sm:text-[18px]">
-              Don&apos;t have an account?
-            </p>
-            <Link
-              href={administratorHref}
-              className="inline-flex items-center gap-2 rounded-[11px] bg-linear-to-r from-[#0752ff] to-[#8538ff] px-6 py-2.5 text-[18px] font-bold text-white shadow-[0_6px_18px_rgba(44,82,255,0.35)] transition hover:-translate-y-0.5 hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#3165ff] sm:text-[20px]"
-            >
-              Register
-              <Icon name="arrow" className="size-[22px]" />
-            </Link>
-          </div>
+          {/* Logo (left) and Register link (right) */}
+          <div className="flex shrink-0 flex-wrap items-center justify-between gap-3">
+            <div className="login-brand flex h-[90px] w-[240px] max-w-full shrink-0 items-center justify-start">
+              <Link
+                href="/"
+                aria-label="AI WorksForce Home"
+                className="relative block h-full w-full"
+              >
+                <img
+                  src="/aiworksforce-logo.png"
+                  alt="AI WorksForce Logo"
+                  draggable={false}
+                  className="h-full w-full select-none object-contain object-left"
+                />
+              </Link>
+            </div>
 
-          {/* Brand mark */}
-          {/* Brand Logo */}
-          <div className="login-brand flex h-[90px] w-full max-w-[420px] shrink-0 items-center justify-start">
-            <Link
-              href="/"
-              aria-label="AI WorksForce Home"
-              className="relative block  h-full w-full"
-            >
-              <img
-                src="/aiworksforce-logo.png"
-                alt="AI WorksForce Logo"
-                draggable={false}
-                className="h-full w-full select-none object-contain object-left"
-              />
-            </Link>
+            <p className="ml-auto whitespace-nowrap text-[14px] text-[#5b6992]">
+              Don&apos;t have an account?{" "}
+              <Link
+                href={administratorHref}
+                className="text-[18px] font-bold text-[#0751ff] hover:underline focus-visible:outline-2 focus-visible:outline-offset-4"
+              >
+                Register
+              </Link>
+            </p>
           </div>
 
           <div className="login-intro mt-[16px]">

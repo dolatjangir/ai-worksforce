@@ -1,4 +1,3 @@
-
 import { auth } from "@/auth";
 import { prisma } from "../../../../lib/prisma";
 import { redirect } from "next/navigation";
@@ -43,6 +42,7 @@ export default async function AdminRegistrationsPage() {
         qualification: true,
         knowledgeLevel: true,
         description: true,
+        adminComment: true,
         isActive: true,
         createdAt: true,
       },

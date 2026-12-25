@@ -1,4 +1,4 @@
-
+ 
 "use client";
 
 import { useState } from "react";
@@ -82,13 +82,17 @@ export default function ExpertDevelopersClient({ developers }: Props) {
                 className="group overflow-hidden rounded-xl border border-slate-200 bg-white text-left transition-all duration-300 hover:-translate-y-1 hover:border-[#0876ed] hover:shadow-lg"
               >
                 {/* Profile Image */}
-                <div className="h-56 w-full overflow-hidden bg-[#f1f5f9] sm:h-36 lg:h-40">
-                  <img
-                    src={developer.image || "/default-avatar.png"}
-                    alt={developer.name}
-                    className={`h-full w-full transition-transform duration-300 group-hover:scale-105 ${getImageFitClasses(developer)}`}
-                  />
-                </div>
+               <div className="flex h-56 w-full items-center justify-center overflow-hidden bg-[#f1f5f9] sm:h-36 lg:h-40">
+  <img
+    src={developer.image || "/default-avatar.png"}
+    alt={developer.name}
+    onError={(e) => {
+      e.currentTarget.onerror = null;
+      e.currentTarget.src = "/default-avatar.png";
+    }}
+    className="h-full w-full object-contain object-center"
+  />
+</div>
 
                 {/* Developer Details */}
                 <div className="p-4">

@@ -86,11 +86,7 @@ export default function ExpertDevelopersClient({ developers }: Props) {
   <img
     src={developer.image || "/default-avatar.png"}
     alt={developer.name}
-    onError={(e) => {
-      e.currentTarget.onerror = null;
-      e.currentTarget.src = "/default-avatar.png";
-    }}
-    className="h-full w-full object-cover object-center"
+    className={`h-full w-full transition-transform duration-300 group-hover:scale-105 ${getImageFitClasses(developer)}`}
   />
 </div>
 

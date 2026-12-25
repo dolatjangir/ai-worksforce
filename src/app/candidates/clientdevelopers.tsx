@@ -464,7 +464,7 @@ export default function DevelopersPage() {
                 key={index}
                 className="animate-pulse overflow-hidden rounded-xl border border-slate-200 bg-white"
               >
-                <div className="h-40 bg-slate-200" />
+                <div className="aspect-[4/3] w-full bg-slate-200" />
 
                 <div className="space-y-3 p-4">
                   <div className="h-5 w-3/4 rounded bg-slate-200" />
@@ -515,15 +515,15 @@ export default function DevelopersPage() {
                 className="group overflow-hidden rounded-xl border border-slate-200 bg-white transition-all duration-300 hover:-translate-y-1 hover:border-[#0876ed] hover:shadow-xl"
               >
 
-                {/* PROFILE IMAGE */}
-                <div className="h-40 overflow-hidden bg-[#edf5ff]">
+                {/* PROFILE IMAGE (4:3, same shape as the register crop box) */}
+                <div className="aspect-[4/3] w-full overflow-hidden bg-[#edf5ff]">
 
                   {developer.image ? (
                     <img
                       src={developer.image}
                       alt={developer.name}
                       loading="lazy"
-                      className="h-full w-full object-cover object-top transition duration-500 group-hover:scale-[1.03]" />
+                      className="h-full w-full object-cover object-center transition duration-500 group-hover:scale-[1.03]" />
                   ) : (
                     <div className="flex h-full items-center justify-center bg-gradient-to-br from-blue-50 to-blue-100 text-4xl font-extrabold text-[#0876ed]">
                       {developer.name.charAt(0).toUpperCase()}
@@ -565,7 +565,7 @@ export default function DevelopersPage() {
                   </p>
 
                   {/* SKILLS */}
-                  <div className="mt-3 flex min-h-12 flex-wrap content-start gap-1.5">
+                  <div className="mt-2 flex min-h-12 flex-wrap content-start gap-1.5">
 
                     {developer.skills.slice(0, 3).map((skill) => (
 
@@ -587,7 +587,7 @@ export default function DevelopersPage() {
                   </div>
 
                   {/* PROFILE LINK */}
-                  <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
+                  <div className="mt-2 flex items-center justify-between border-t border-slate-100 pt-2">
 
                     <span className="text-xs font-bold text-[#071744]">
                       View Full Profile

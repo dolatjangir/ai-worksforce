@@ -120,14 +120,14 @@ export default async function DeveloperProfilePage({
 
           <div className="flex flex-col items-center gap-7 sm:flex-row sm:items-center">
 
-            {/* PROFILE IMAGE */}
-            <div className="h-36 w-36 shrink-0 overflow-hidden rounded-2xl border-4 border-white/10 bg-blue-100 shadow-xl">
+            {/* PROFILE IMAGE (4:3, same shape as the register crop box) */}
+            <div className="aspect-[4/3] w-56 shrink-0 overflow-hidden rounded-2xl border-4 border-white/10 bg-blue-100 shadow-xl">
 
               {developer.profileImage ? (
                 <img
                   src={developer.profileImage}
                   alt={developer.fullName}
-                  className="h-full w-full object-cover"
+                  className="h-full w-full object-cover object-center"
                 />
               ) : (
                 <div className="flex h-full w-full items-center justify-center text-5xl font-extrabold text-[#0876ed]">

@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useMemo, useState, useCallback } from "react";
@@ -168,7 +167,7 @@ export default function RegistrationsTable({
           jobseeker.email,
           jobseeker.phone,
           jobseeker.qualification,
-        ].some((value) => value.toLowerCase().includes(query));
+        ].some((value) => (value ?? "").toLowerCase().includes(query));
 
       const matchesStatus =
         statusFilter === "ALL" ||
@@ -187,9 +186,9 @@ export default function RegistrationsTable({
       ? companies.filter((item) => item.isActive).length
       : jobseekers.filter((item) => item.isActive).length;
 
- const totalInactive =
-  (activeTab === "companies" ? companies.length : jobseekers.length) -
-  totalActive;
+  const totalInactive =
+    (activeTab === "companies" ? companies.length : jobseekers.length) -
+    totalActive;
 
   return (
     <div className="space-y-6">
@@ -426,9 +425,12 @@ export default function RegistrationsTable({
                     <td className="px-5 py-4 text-gray-600">
                       {jobseeker.knowledgeLevel || "—"}
                     </td>
-                    <td className="max-w-xs truncate px-5 py-4 text-gray-600" title={jobseeker.adminComment || ""}>
-  {jobseeker.adminComment || "—"}
-</td>
+                    <td
+                      className="max-w-xs truncate px-5 py-4 text-gray-600"
+                      title={jobseeker.adminComment || ""}
+                    >
+                      {jobseeker.adminComment || "—"}
+                    </td>
                     <td className="px-5 py-4">
                       <StatusBadge active={jobseeker.isActive} />
                     </td>
@@ -463,7 +465,7 @@ export default function RegistrationsTable({
                 {filteredJobseekers.length === 0 && (
                   <tr>
                     <td
-                      colSpan={9}
+                      colSpan={10}
                       className="px-5 py-12 text-center text-gray-500"
                     >
                       No jobseekers found.

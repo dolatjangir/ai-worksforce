@@ -460,32 +460,20 @@ export default function AIWorksForceLogin({
         className="login-panel h-full min-w-0 overflow-y-auto overscroll-contain bg-white"
       >
         <div className="mx-auto flex min-h-full w-full max-w-xl flex-col px-5 pt-6 sm:px-10">
-          {/* Logo (left) and Register link (right) */}
-          <div className="flex shrink-0 flex-wrap items-center justify-between gap-3">
-            <div className="login-brand flex h-[90px] w-[240px] max-w-full shrink-0 items-center justify-start">
-              <Link
-                href="/"
-                aria-label="AI WorksForce Home"
-                className="relative block h-full w-full"
-              >
-                <img
-                  src="/aiworksforce-logo.png"
-                  alt="AI WorksForce Logo"
-                  draggable={false}
-                  className="h-full w-full select-none object-contain object-left"
-                />
-              </Link>
-            </div>
-
-            <p className="ml-auto whitespace-nowrap text-[14px] text-[#5b6992]">
-              Don&apos;t have an account?{" "}
-              <Link
-                href={administratorHref}
-                className="text-[18px] font-bold text-[#0751ff] hover:underline focus-visible:outline-2 focus-visible:outline-offset-4"
-              >
-                Register
-              </Link>
-            </p>
+          {/* Brand Logo */}
+          <div className="login-brand flex h-[90px] w-full max-w-[420px] shrink-0 items-center justify-start">
+            <Link
+              href="/"
+              aria-label="AI WorksForce Home"
+              className="relative block h-full w-full"
+            >
+              <img
+                src="/aiworksforce-logo.png"
+                alt="AI WorksForce Logo"
+                draggable={false}
+                className="h-full w-full select-none object-contain object-left"
+              />
+            </Link>
           </div>
 
           <div className="login-intro mt-[16px]">
@@ -501,6 +489,17 @@ export default function AIWorksForceLogin({
               operations.
             </p>
           </div>
+
+          {/* Register link */}
+          <p className="mt-[16px] text-center text-[14px] text-[#5b6992]">
+            Don&apos;t have an account?{" "}
+            <Link
+              href={administratorHref}
+              className="text-[18px] font-bold text-[#0751ff] hover:underline focus-visible:outline-2 focus-visible:outline-offset-4"
+            >
+              Register
+            </Link>
+          </p>
 
           {/* Credentials login */}
           <form onSubmit={handleSubmit} className="login-form mt-[16px]">

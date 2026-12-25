@@ -152,6 +152,7 @@ const projectTitle = "N/A";
     const phone = getText(formData, "phone");
     // const projectTitle = getText(formData, "projectTitle");
     const projectDescription = getText(formData, "projectDescription");
+    
     const expertSkillsRequired = getText(formData, "expertSkillsRequired");
 
     if (!id || !companyName  || !phone) {
@@ -285,7 +286,7 @@ export async function updateJobseeker(
     const qualification = getText(formData, "qualification");
     const knowledgeLevel = getText(formData, "knowledgeLevel");
     const description = getText(formData, "description");
-
+        const adminComment = getText(formData, "adminComment").slice(0, 2000) || null;
     if (!id || !fullName || !phone) {
       return {
         success: false,
@@ -301,6 +302,7 @@ export async function updateJobseeker(
         qualification,
         knowledgeLevel,
         description,
+         adminComment,
       },
     });
 

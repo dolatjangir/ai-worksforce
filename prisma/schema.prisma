@@ -47,8 +47,8 @@ model Company {
   passwordHash  String @db.VarChar(255)
 
   projectTitle         String @db.VarChar(200)
-  projectDescription   String @db.Text
-  expertSkillsRequired String @db.Text
+  projectDescription   String? @db.Text
+  expertSkillsRequired String? @db.Text
 
   isActive  Boolean  @default(true)
   role      UserRole @default(COMPANY)

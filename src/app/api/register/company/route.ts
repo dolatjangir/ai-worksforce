@@ -1,4 +1,3 @@
-
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "../../../../../lib/prisma";
 import bcrypt from "bcryptjs";
@@ -13,8 +12,9 @@ const companySchema = z.object({
   email: z.string().trim().email().max(254),
   phone: z.string().trim().min(7).max(30),
   projectTitle: z.string().trim().min(2).max(200),
-  projectDescription: z.string().trim().min(5),
-  expertSkillsRequired: z.string().trim().min(2),
+  // Optional: saved as an empty string when left blank
+  projectDescription: z.string().trim().default(""),
+  expertSkillsRequired: z.string().trim().default(""),
   password: z.string().min(8).max(72),
 });
 

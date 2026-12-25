@@ -459,7 +459,7 @@ export default function AIWorksForceLogin({
         aria-labelledby="sign-in-heading"
         className="login-panel h-full min-w-0 overflow-y-auto overscroll-contain bg-white"
       >
-        <div className="mx-auto flex min-h-full w-full max-w-xl flex-col px-5 pt-6 sm:px-10">
+        <div className="mx-auto flex min-h-full w-full max-w-xl flex-col px-5 pt-2 sm:px-10">
           {/* Brand Logo */}
           <div className="login-brand flex h-[90px] w-full max-w-[420px] shrink-0 items-center justify-start">
             <Link
@@ -476,7 +476,7 @@ export default function AIWorksForceLogin({
             </Link>
           </div>
 
-          <div className="login-intro mt-[16px]">
+          <div className="login-intro mt-[8px]">
             <h1
               id="sign-in-heading"
               className="text-[28px] leading-[1.25] font-bold tracking-[-0.8px] text-[#090d26] sm:text-[30px]"
@@ -488,21 +488,20 @@ export default function AIWorksForceLogin({
               Access your AI WorksForce dashboard and manage your business
               operations.
             </p>
+
+            <p className="mt-[7px] text-[14px] leading-[1.55] text-[#5b6992]">
+              Don&apos;t have an account?{" "}
+              <Link
+                href={administratorHref}
+                className="text-[18px] font-bold text-[#0751ff] hover:underline focus-visible:outline-2 focus-visible:outline-offset-4"
+              >
+                Register
+              </Link>
+            </p>
           </div>
 
-          {/* Register link */}
-          <p className="mt-[16px] text-center text-[14px] text-[#5b6992]">
-            Don&apos;t have an account?{" "}
-            <Link
-              href={administratorHref}
-              className="text-[18px] font-bold text-[#0751ff] hover:underline focus-visible:outline-2 focus-visible:outline-offset-4"
-            >
-              Register
-            </Link>
-          </p>
-
           {/* Credentials login */}
-          <form onSubmit={handleSubmit} className="login-form mt-[16px]">
+          <form onSubmit={handleSubmit} className="login-form mt-[10px]">
             <label
               htmlFor="email"
               className="mb-[9px] block text-[16px] font-medium text-[#10142c]"
@@ -581,7 +580,7 @@ export default function AIWorksForceLogin({
             </label>
 
             {/* STICKY SUBMIT BAR */}
-            <div className="sticky bottom-0 z-20 -mx-5 mt-4 bg-white/95 px-5 py-3 backdrop-blur sm:-mx-10 sm:px-10">
+            <div className="sticky bottom-0 z-20 -mx-5 mt-2 bg-white/95 px-5 py-3 backdrop-blur sm:-mx-10 sm:px-10">
               {state?.error && (
                 <p
                   role="alert"
@@ -639,7 +638,7 @@ export default function AIWorksForceLogin({
 
           <div className="grow" />
 
-          <div className="login-security my-8 grid grid-cols-1 gap-5 rounded-[15px] bg-[#f5f7ff] px-[22px] py-[27px] sm:grid-cols-3 sm:gap-3">
+          <div className="login-security my-3 grid grid-cols-1 gap-5 rounded-[15px] bg-[#f5f7ff] px-[22px] py-3 sm:grid-cols-3 sm:gap-3">
             {[
               {
                 icon: "shield" as const,

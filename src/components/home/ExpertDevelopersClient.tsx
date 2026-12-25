@@ -1,4 +1,3 @@
- 
 "use client";
 
 import { useState } from "react";
@@ -13,27 +12,11 @@ type Developer = {
   knowledgeLevel: string | null;
   description: string;
   skills: string[];
-  imageFit?: "cover" | "contain";
-  imagePosition?: "top" | "center" | "bottom";
 };
 
 type Props = {
   developers: Developer[];
 };
-
-function getImageFitClasses(developer: Developer) {
-  const fitClass =
-    developer.imageFit === "contain" ? "object-contain" : "object-cover";
-
-  const positionClass =
-    developer.imagePosition === "center"
-      ? "object-center"
-      : developer.imagePosition === "bottom"
-        ? "object-bottom"
-        : "object-top";
-
-  return `${fitClass} ${positionClass}`;
-}
 
 export default function ExpertDevelopersClient({ developers }: Props) {
   const [selectedDeveloper, setSelectedDeveloper] =
@@ -82,16 +65,16 @@ export default function ExpertDevelopersClient({ developers }: Props) {
                 className="group overflow-hidden rounded-xl border border-slate-200 bg-white text-left transition-all duration-300 hover:-translate-y-1 hover:border-[#0876ed] hover:shadow-lg"
               >
                 {/* Profile Image */}
-<div className="h-56 w-full overflow-hidden bg-[#f1f5f9] sm:h-36 lg:h-40">
+<div className="aspect-[4/3] w-full overflow-hidden bg-[#f1f5f9]">
   <img
     src={developer.image || "/default-avatar.png"}
     alt={developer.name}
-    className={`h-full w-full transition-transform duration-300 group-hover:scale-105 ${getImageFitClasses(developer)}`}
+    className="h-full w-full object-cover object-center"
   />
 </div>
 
                 {/* Developer Details */}
-                <div className="p-4">
+                <div className="p-3">
                   <h3 className="truncate text-base font-extrabold text-[#071744]">
                     {developer.name}
                   </h3>
@@ -100,12 +83,12 @@ export default function ExpertDevelopersClient({ developers }: Props) {
                     {developer.role}
                   </p>
 
-                  <p className="mt-3 line-clamp-2 min-h-10 text-xs leading-5 text-slate-500">
+                  <p className="mt-2 line-clamp-2 min-h-10 text-xs leading-5 text-slate-500">
                     {developer.description}
                   </p>
 
                   {/* Skills */}
-                  <div className="mt-4 flex min-h-12 flex-wrap content-start gap-1.5">
+                  <div className="mt-2 flex min-h-12 flex-wrap content-start gap-1.5">
                     {developer.skills.slice(0, 3).map((skill) => (
                       <span
                         key={skill}
@@ -117,7 +100,7 @@ export default function ExpertDevelopersClient({ developers }: Props) {
                   </div>
 
                   {/* Profile Link */}
-                  <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
+                  <div className="mt-2 flex items-center justify-between border-t border-slate-100 pt-2">
                     <span className="text-xs font-bold text-[#071744]">
                       View Profile
                     </span>
@@ -157,7 +140,7 @@ export default function ExpertDevelopersClient({ developers }: Props) {
               <img
                 src={selectedDeveloper.image || "/default-avatar.png"}
                 alt={selectedDeveloper.name}
-                className={`h-20 w-20 shrink-0 rounded-xl bg-slate-100 ${getImageFitClasses(selectedDeveloper)}`}
+                className="aspect-[4/3] w-28 shrink-0 rounded-xl bg-slate-100 object-cover"
               />
 
               <div>

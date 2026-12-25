@@ -299,8 +299,10 @@ async function getCroppedImage(imageSrc: string, pixelCrop: Area): Promise<Blob>
   const context = canvas.getContext("2d");
   if (!context) throw new Error("Your browser does not support image cropping.");
 
-  canvas.width = 500;
-  canvas.height = 500;
+  canvas.width = 800;
+  canvas.height = 600; // 4:3, same shape as the candidate card
+  context.fillStyle = "#ffffff"; // transparent PNGs would turn black in JPEG
+  context.fillRect(0, 0, 800, 600);
   context.drawImage(
     image,
     pixelCrop.x,
@@ -309,8 +311,8 @@ async function getCroppedImage(imageSrc: string, pixelCrop: Area): Promise<Blob>
     pixelCrop.height,
     0,
     0,
-    500,
-    500
+    800,
+    600
   );
 
   return new Promise<Blob>((resolve, reject) => {
@@ -962,7 +964,7 @@ export default function RegisterPage() {
                 <label className={labelClass}>Profile Image</label>
 
                 <div className="flex flex-col items-center gap-4 rounded-xl border border-dashed border-blue-200 bg-[#f7fbff] p-5 sm:flex-row">
-                  <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border-4 border-white bg-blue-100 shadow-sm">
+                  <div className="flex aspect-[4/3] w-32 shrink-0 items-center justify-center overflow-hidden rounded-xl border-4 border-white bg-blue-100 shadow-sm">
                     {imagePreview ? (
                       <img
                         src={imagePreview}
@@ -1276,8 +1278,8 @@ export default function RegisterPage() {
                 image={cropImage}
                 crop={crop}
                 zoom={zoom}
-                aspect={1}
-                cropShape="round"
+                aspect={4 / 3}
+                cropShape="rect"
                 showGrid
                 onCropChange={setCrop}
                 onZoomChange={setZoom}
@@ -1326,7 +1328,7 @@ export default function RegisterPage() {
             </div>
 
             <p className="mt-3 text-center text-[11px] text-slate-400">
-              Your cropped profile image will be saved at 500 × 500 pixels.
+              Your cropped profile image will be saved exactly as shown inside the box.
             </p>
           </div>
         </div>

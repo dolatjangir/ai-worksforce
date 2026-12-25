@@ -28,9 +28,10 @@ type Jobseeker = {
   fullName: string;
   email: string;
   phone: string;
-  qualification: string;
-  knowledgeLevel: string;
-  description: string;
+  qualification: string | null;
+  knowledgeLevel: string | null;
+  description: string | null;
+  adminComment: string | null;
   isActive: boolean;
   createdAt: string;
 };
@@ -397,6 +398,7 @@ export default function RegistrationsTable({
                   <th className="px-5 py-4">Phone</th>
                   <th className="px-5 py-4">Qualification</th>
                   <th className="px-5 py-4">Knowledge Level</th>
+                  <th className="px-5 py-4">Admin Comment</th>
                   <th className="px-5 py-4">Status</th>
                   <th className="px-5 py-4">Registered</th>
                   <th className="px-5 py-4">Actions</th>
@@ -424,6 +426,9 @@ export default function RegistrationsTable({
                     <td className="px-5 py-4 text-gray-600">
                       {jobseeker.knowledgeLevel || "—"}
                     </td>
+                    <td className="max-w-xs truncate px-5 py-4 text-gray-600" title={jobseeker.adminComment || ""}>
+  {jobseeker.adminComment || "—"}
+</td>
                     <td className="px-5 py-4">
                       <StatusBadge active={jobseeker.isActive} />
                     </td>

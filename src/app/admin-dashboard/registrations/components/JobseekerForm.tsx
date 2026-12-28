@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { useRouter } from "next/navigation";
 import {
@@ -18,6 +18,7 @@ type JobseekerData = {
   knowledgeLevel: string | null;
   description: string | null;
   adminComment: string | null;
+  resumeViewLink: string | null;
 };
 
 type Props = {
@@ -54,6 +55,10 @@ export default function JobseekerForm({
 }: Props) {
   const editing = Boolean(jobseeker);
   const router = useRouter();
+  const [showResume, setShowResume] = useState(false);
+  const resumeUrl = jobseeker
+    ? `/api/admin/candidates/${encodeURIComponent(jobseeker.id)}/resume`
+    : "";
 
   const action = editing ? updateJobseeker : createJobseeker;
 
@@ -223,6 +228,35 @@ export default function JobseekerForm({
           </div>
         )}
       </div>
+
+      {jobseeker?.resumeViewLink && (
+        <div className="rounded-xl border border-gray-200 bg-gray-50 p-4">
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <button
+              type="button"
+              onClick={() => setShowResume((current) => !current)}
+              aria-expanded={showResume}
+              className="flex-1 rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-700"
+            >
+              {showResume ? "Hide Resume" : "Show Resume"}
+            </button>
+            <a
+              href={`${resumeUrl}?download=true`}
+              className="flex-1 rounded-xl border border-gray-200 bg-white px-5 py-3 text-center text-sm font-semibold text-gray-600 hover:bg-gray-100"
+            >
+              Download
+            </a>
+          </div>
+
+          {showResume && (
+            <iframe
+              src={resumeUrl}
+              title={`Resume of ${jobseeker.fullName}`}
+              className="mt-4 h-[70vh] w-full rounded-lg border border-gray-200 bg-white"
+            />
+          )}
+        </div>
+      )}
 
       <div className="flex justify-end gap-3 border-t border-gray-100 pt-5">
         <button

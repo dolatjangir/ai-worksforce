@@ -43,6 +43,7 @@ export default async function AdminRegistrationsPage() {
         knowledgeLevel: true,
         description: true,
         adminComment: true,
+        resumeViewLink: true,
         isActive: true,
         createdAt: true,
       },

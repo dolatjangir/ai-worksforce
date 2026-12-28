@@ -31,6 +31,7 @@ type Jobseeker = {
   knowledgeLevel: string | null;
   description: string | null;
   adminComment: string | null;
+  resumeViewLink: string | null;
   isActive: boolean;
   createdAt: string;
 };
@@ -396,7 +397,6 @@ export default function RegistrationsTable({
                   <th className="px-5 py-4">Email</th>
                   <th className="px-5 py-4">Phone</th>
                   <th className="px-5 py-4">Qualification</th>
-                  <th className="px-5 py-4">Knowledge Level</th>
                   <th className="px-5 py-4">Admin Comment</th>
                   <th className="px-5 py-4">Status</th>
                   <th className="px-5 py-4">Registered</th>
@@ -422,14 +422,13 @@ export default function RegistrationsTable({
                     <td className="px-5 py-4 text-gray-600">
                       {jobseeker.qualification || "—"}
                     </td>
-                    <td className="px-5 py-4 text-gray-600">
-                      {jobseeker.knowledgeLevel || "—"}
-                    </td>
                     <td
-                      className="max-w-xs truncate px-5 py-4 text-gray-600"
+                      className="px-5 py-4 text-gray-600"
                       title={jobseeker.adminComment || ""}
                     >
-                      {jobseeker.adminComment || "—"}
+                      <p className="line-clamp-2 w-56 whitespace-pre-line break-words">
+                        {jobseeker.adminComment || "—"}
+                      </p>
                     </td>
                     <td className="px-5 py-4">
                       <StatusBadge active={jobseeker.isActive} />
@@ -465,7 +464,7 @@ export default function RegistrationsTable({
                 {filteredJobseekers.length === 0 && (
                   <tr>
                     <td
-                      colSpan={10}
+                      colSpan={9}
                       className="px-5 py-12 text-center text-gray-500"
                     >
                       No jobseekers found.

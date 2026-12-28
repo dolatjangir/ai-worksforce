@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { CheckCircle2, ChevronLeft, ChevronRight, Clock3, Eye, RefreshCw, Search, UsersRound, X, XCircle } from "lucide-react";
+import { CheckCircle2, ChevronLeft, ChevronRight, Clock3, Download, Eye, FileText, RefreshCw, Search, UsersRound, X, XCircle } from "lucide-react";
 
 type Status = "PENDING" | "APPROVED" | "REJECTED";
 
@@ -55,6 +55,10 @@ export default function AdminCandidatesPage() {
   const [savingId, setSavingId] = useState("");
   const [error, setError] = useState("");
   const [selected, setSelected] = useState<Candidate | null>(null);
+
+  const [showResume, setShowResume] = useState(false);
+
+  const resumeUrl = selected ? `/api/admin/candidates/${encodeURIComponent(selected.id)}/resume` : "";
 
   const load = useCallback(async () => {
     try {
@@ -231,7 +235,14 @@ export default function AdminCandidatesPage() {
                 <Badge status={c.approvalStatus} />
               </div>
               <div className="flex flex-wrap gap-2">
-                <button type="button" onClick={() => setSelected(c)} className={plain}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowResume(false);
+                    setSelected(c);
+                  }}
+                  className={plain}
+                >
                   <Eye className="h-4 w-4" />
                   View
                 </button>
@@ -259,7 +270,7 @@ export default function AdminCandidatesPage() {
       {/* DETAILS */}
       {selected && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#071744]/45 p-4 backdrop-blur-sm" onClick={() => setSelected(null)}>
-          <div className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl bg-white shadow-2xl" onClick={(e) => e.stopPropagation()}>
+          <div className={`flex max-h-[90vh] w-full ${showResume ? "max-w-4xl" : "max-w-2xl"} flex-col overflow-hidden rounded-3xl bg-white shadow-2xl`} onClick={(e) => e.stopPropagation()}>
             <div className="flex items-start justify-between gap-4 border-b border-slate-100 p-5">
               <div className="flex items-center gap-3">
                 {selected.profileImage && (
@@ -292,9 +303,31 @@ export default function AdminCandidatesPage() {
               ))}
 
               {selected.resumeViewLink && (
-                <a href={selected.resumeViewLink} target="_blank" rel="noopener noreferrer" className="inline-block font-bold text-[#0876ed] hover:underline">
-                  Open Resume
-                </a>
+                <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                  <div className="flex flex-col gap-2 sm:flex-row">
+                    <button
+                      type="button"
+                      onClick={() => setShowResume((current) => !current)}
+                      aria-expanded={showResume}
+                      className={`${button} flex-1 border-[#0876ed] bg-[#0876ed] text-white`}
+                    >
+                      <FileText className="h-4 w-4" />
+                      {showResume ? "Hide resume" : "Show resume"}
+                    </button>
+                    <a href={`${resumeUrl}?download=true`} className={`${plain} flex-1`}>
+                      <Download className="h-4 w-4" />
+                      Download
+                    </a>
+                  </div>
+
+                  {showResume && (
+                    <iframe
+                      src={resumeUrl}
+                      title={`Resume of ${selected.fullName}`}
+                      className="mt-4 h-[70vh] w-full rounded-lg border border-slate-200 bg-white"
+                    />
+                  )}
+                </div>
               )}
             </div>
 

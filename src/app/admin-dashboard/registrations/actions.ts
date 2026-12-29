@@ -269,6 +269,18 @@ export async function createJobseeker(
   }
 }
 
+// Jobseekers added by an admin need no separate approval.
+export async function approveAdminJobseeker(email: string) {
+  await verifyAdmin();
+
+  await prisma.jobseeker.update({
+    where: { email: email.trim().toLowerCase() },
+    data: { approvalStatus: "APPROVED" },
+  });
+
+  refreshRegistrationPages();
+}
+
 /* =========================================
    JOBSEEKER: UPDATE
 ========================================= */
@@ -285,6 +297,7 @@ export async function updateJobseeker(
     const phone = getText(formData, "phone");
     const qualification = getText(formData, "qualification");
     // const knowledgeLevel = getText(formData, "knowledgeLevel");
+    const profileImage = getText(formData, "profileImage");
     const description = getText(formData, "description");
         const adminComment = getText(formData, "adminComment").slice(0, 2000) || null;
     if (!id || !fullName || !phone) {
@@ -303,6 +316,10 @@ export async function updateJobseeker(
         // knowledgeLevel, // hidden in Edit, so keep the saved value
         description,
          adminComment,
+        // Only replaced when a new image was uploaded.
+        ...(profileImage.startsWith("https://res.cloudinary.com/")
+          ? { profileImage }
+          : {}),
       },
     });
 

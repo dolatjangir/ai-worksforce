@@ -32,6 +32,7 @@ type Jobseeker = {
   description: string | null;
   adminComment: string | null;
   resumeViewLink: string | null;
+  profileImage: string | null;
   isActive: boolean;
   createdAt: string;
 };

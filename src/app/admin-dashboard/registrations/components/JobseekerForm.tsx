@@ -13,6 +13,7 @@ import { useFormStatus } from "react-dom";
 import { useRouter } from "next/navigation";
 import {
   updateJobseeker,
+  approveAdminJobseeker,
   type RegistrationState,
 } from "../actions";
 
@@ -26,6 +27,7 @@ type JobseekerData = {
   description: string | null;
   adminComment: string | null;
   resumeViewLink: string | null;
+  profileImage: string | null;
 };
 
 type Props = {
@@ -78,6 +80,66 @@ async function getCroppedImage(imageSrc: string, pixelCrop: Area): Promise<Blob>
   });
 }
 
+// Uploads the cropped image and returns its URL.
+async function uploadProfileImage(image: File): Promise<string> {
+  const imageData = new FormData();
+  imageData.append("file", image);
+
+  const response = await fetch("/api/upload/profile-image", {
+    method: "POST",
+    body: imageData,
+  });
+  const result = await response.json();
+
+  if (!response.ok || !result.success || !result.imageUrl) {
+    throw new Error(result.message || "Profile image upload failed.");
+  }
+
+  return result.imageUrl;
+}
+
+async function updateWithFiles(
+  previousState: RegistrationState,
+  formData: FormData
+): Promise<RegistrationState> {
+  try {
+    const id = String(formData.get("id") || "");
+    const image = formData.get("profileImage");
+    const resume = formData.get("resume");
+
+    // Files are not sent to the server action.
+    formData.delete("profileImage");
+    formData.delete("resume");
+
+    if (image instanceof File && image.size > 0) {
+      formData.set("profileImage", await uploadProfileImage(image));
+    }
+
+    if (resume instanceof File && resume.size > 0) {
+      const resumeData = new FormData();
+      resumeData.append("resume", resume);
+
+      const response = await fetch(
+        `/api/admin/candidates/${encodeURIComponent(id)}/resume`,
+        { method: "POST", body: resumeData }
+      );
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || "Resume upload failed.");
+      }
+    }
+
+    return await updateJobseeker(previousState, formData);
+  } catch (error) {
+    console.error("Admin update jobseeker error:", error);
+    return {
+      success: false,
+      message: error instanceof Error ? error.message : "Unable to update jobseeker.",
+    };
+  }
+}
+
 // Same upload steps as the public register page, without the automatic login.
 async function createWithFiles(
   _previousState: RegistrationState,
@@ -95,20 +157,7 @@ async function createWithFiles(
     formData.delete("profileImage");
 
     if (image instanceof File && image.size > 0) {
-      const imageData = new FormData();
-      imageData.append("file", image);
-
-      const imageResponse = await fetch("/api/upload/profile-image", {
-        method: "POST",
-        body: imageData,
-      });
-      const imageResult = await imageResponse.json();
-
-      if (!imageResponse.ok || !imageResult.success || !imageResult.imageUrl) {
-        return fail(imageResult.message || "Profile image upload failed.");
-      }
-
-      formData.set("profileImage", imageResult.imageUrl);
+      formData.set("profileImage", await uploadProfileImage(image));
     }
 
     const response = await fetch("/api/register/jobseeker", {
@@ -123,6 +172,12 @@ async function createWithFiles(
         .join(", ");
       const message = result.message || "Unable to create jobseeker.";
       return fail(details ? `${message} (${details})` : message);
+    }
+
+    try {
+      await approveAdminJobseeker(String(formData.get("email") || ""));
+    } catch {
+      return fail("Jobseeker created, but approval failed. Approve it in Candidate Requests.");
     }
 
     return { success: true, message: "Jobseeker registered successfully." };
@@ -162,7 +217,7 @@ export default function JobseekerForm({
     ? `/api/admin/candidates/${encodeURIComponent(jobseeker.id)}/resume`
     : "";
 
-  const action = editing ? updateJobseeker : createWithFiles;
+  const action = editing ? updateWithFiles : createWithFiles;
 
   const [state, formAction, isPending] = useActionState(action, initialState);
 
@@ -238,8 +293,8 @@ export default function JobseekerForm({
     }
   };
 
-  // onSubmit (not action) so a failed create does not clear the fields.
-  const handleCreate = (e: FormEvent<HTMLFormElement>) => {
+  // onSubmit (not action) so a failed save does not clear the fields.
+  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (showCropper) return;
 
@@ -257,8 +312,7 @@ export default function JobseekerForm({
 
   return (
     <form
-      action={editing ? formAction : undefined}
-      onSubmit={editing ? undefined : handleCreate}
+      onSubmit={handleSubmit}
       className="space-y-5"
     >
       {editing && (
@@ -340,8 +394,7 @@ export default function JobseekerForm({
           />
         </div>
 
-        {/* Knowledge Level is hidden in the Edit popup */}
-        {!editing && (
+        {/* Knowledge Level is commented out
           <div className="sm:col-span-2">
             <label className="mb-2 block text-sm font-medium text-gray-700">
               Knowledge Level
@@ -359,7 +412,7 @@ export default function JobseekerForm({
               <option value="Expert">Expert</option>
             </select>
           </div>
-        )}
+        */}
 
         {!editing && (
           <div className="sm:col-span-2">
@@ -382,50 +435,46 @@ export default function JobseekerForm({
           </div>
         )}
 
-        {!editing && (
-          <>
-            <div className="sm:col-span-2">
-              <label htmlFor="profileImage" className="mb-2 block text-sm font-medium text-gray-700">
-                Profile Image
-              </label>
-              <div className="flex items-center gap-4">
-                {imagePreview && (
-                  <img
-                    src={imagePreview}
-                    alt="Cropped profile preview"
-                    className="h-[60px] w-20 rounded-lg object-cover"
-                  />
-                )}
-                <input
-                  id="profileImage"
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  onChange={handleImageChange}
-                  className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm"
-                />
-              </div>
-              <p className="mt-1 text-xs text-gray-400">
-                JPG, PNG or WEBP. Maximum 5 MB.
-                {profileImage && " Cropped image selected."}
-              </p>
-            </div>
-
-            <div className="sm:col-span-2">
-              <label htmlFor="resume" className="mb-2 block text-sm font-medium text-gray-700">
-                Resume
-              </label>
-              <input
-                id="resume"
-                name="resume"
-                type="file"
-                accept=".pdf,.doc,.docx"
-                onChange={handleResumeChange}
-                className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm"
+        <div className="sm:col-span-2">
+          <label htmlFor="profileImage" className="mb-2 block text-sm font-medium text-gray-700">
+            Profile Image
+          </label>
+          <div className="flex items-center gap-4">
+            {imagePreview && (
+              <img
+                src={imagePreview}
+                alt="Cropped profile preview"
+                className="h-[60px] w-20 rounded-lg object-cover"
               />
-              <p className="mt-1 text-xs text-gray-400">PDF, DOC or DOCX. Maximum 5 MB.</p>
-            </div>
-          </>
-        )}
+            )}
+            <input
+              id="profileImage"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={handleImageChange}
+              className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm"
+            />
+          </div>
+          <p className="mt-1 text-xs text-gray-400">
+            JPG, PNG or WEBP. Maximum 5 MB.
+            {profileImage && " Cropped image selected."}
+          </p>
+        </div>
+
+        <div className="sm:col-span-2">
+          <label htmlFor="resume" className="mb-2 block text-sm font-medium text-gray-700">
+            Resume
+          </label>
+          <input
+            id="resume"
+            name="resume"
+            type="file"
+            accept=".pdf,.doc,.docx"
+            onChange={handleResumeChange}
+            className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm"
+          />
+          <p className="mt-1 text-xs text-gray-400">PDF, DOC or DOCX. Maximum 5 MB.</p>
+        </div>
 
         <div className="sm:col-span-2">
           <label className="mb-2 block text-sm font-medium text-gray-700">

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { CheckCircle2, ChevronLeft, ChevronRight, Clock3, Download, Eye, FileText, RefreshCw, Search, UsersRound, X, XCircle } from "lucide-react";
+import { CheckCircle2, ChevronLeft, ChevronRight, Clock3, Download, Eye, FileText, RefreshCw, Search, Trash2, UsersRound, X, XCircle } from "lucide-react";
 
 type Status = "PENDING" | "APPROVED" | "REJECTED";
 
@@ -114,6 +114,29 @@ export default function AdminCandidatesPage() {
     }
   };
 
+  const deleteCandidate = async (c: Candidate) => {
+    if (!window.confirm(`Delete ${c.fullName}? This cannot be undone.`)) return;
+
+    try {
+      setSavingId(c.id);
+      setError("");
+      const response = await fetch("/api/admin/candidates", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: c.id }),
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || "Delete failed.");
+      }
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Delete failed.");
+    } finally {
+      setSavingId("");
+    }
+  };
+
   const actions = (c: Candidate) => (
     <>
       <button
@@ -207,7 +230,6 @@ export default function AdminCandidatesPage() {
           >
             <option value="ALL">All Statuses</option>
             <option value="PENDING">Pending</option>
-            <option value="APPROVED">Approved</option>
             <option value="REJECTED">Rejected</option>
           </select>
         </div>
@@ -247,6 +269,15 @@ export default function AdminCandidatesPage() {
                   View
                 </button>
                 {actions(c)}
+                <button
+                  type="button"
+                  disabled={savingId === c.id}
+                  onClick={() => deleteCandidate(c)}
+                  className={`${button} border-red-600 bg-red-600 text-white hover:bg-red-700`}
+                >
+                  <Trash2 className="h-4 w-4" />
+                  Delete
+                </button>
               </div>
             </div>
           ))

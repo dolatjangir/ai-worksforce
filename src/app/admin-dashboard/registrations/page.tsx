@@ -34,6 +34,10 @@ export default async function AdminRegistrationsPage() {
     }),
 
     prisma.jobseeker.findMany({
+      // Only approved candidates are listed here.
+      where: {
+        approvalStatus: "APPROVED",
+      },
       select: {
         id: true,
         fullName: true,
@@ -44,6 +48,7 @@ export default async function AdminRegistrationsPage() {
         description: true,
         adminComment: true,
         resumeViewLink: true,
+        profileImage: true,
         isActive: true,
         createdAt: true,
       },

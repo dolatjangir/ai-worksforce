@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { ApprovalStatus, Prisma } from "@prisma/client";
 import { getToken } from "next-auth/jwt";
 import { prisma } from "../../../../../lib/prisma";
+import { getGoogleDrive } from "../../../../../lib/google-drive";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -43,11 +44,13 @@ export async function GET(request: NextRequest) {
     const search = params.get("search")?.trim() ?? "";
     const status = params.get("status") ?? "";
 
-    const where: Prisma.JobseekerWhereInput = {};
-
-    if (status in ApprovalStatus) {
-      where.approvalStatus = status as ApprovalStatus;
-    }
+    // Approved candidates are managed in Registrations, not here.
+    const where: Prisma.JobseekerWhereInput = {
+      approvalStatus:
+        status === "PENDING" || status === "REJECTED"
+          ? status
+          : { in: ["PENDING", "REJECTED"] },
+    };
 
     if (search) {
       where.OR = [
@@ -131,6 +134,57 @@ export async function PATCH(request: NextRequest) {
     console.error("ADMIN_CANDIDATES_PATCH_ERROR:", error);
     return NextResponse.json(
       { success: false, message: "Unable to update the candidate." },
+      { status: 500 }
+    );
+  }
+}
+
+export async function DELETE(request: NextRequest) {
+  try {
+    if (!(await isAdmin(request))) return unauthorized();
+
+    const { id } = await request.json();
+
+    if (typeof id !== "string" || !id) {
+      return NextResponse.json(
+        { success: false, message: "Invalid request." },
+        { status: 400 }
+      );
+    }
+
+    // Approved candidates cannot be deleted from this page.
+    const candidate = await prisma.jobseeker.findFirst({
+      where: { id, approvalStatus: { not: "APPROVED" } },
+      select: { resumeDriveId: true },
+    });
+
+    if (!candidate) {
+      return NextResponse.json(
+        { success: false, message: "Candidate not found or already approved." },
+        { status: 404 }
+      );
+    }
+
+    await prisma.jobseeker.delete({ where: { id } });
+
+    // The resume goes to the Drive trash. A Drive error does not undo the delete.
+    if (candidate.resumeDriveId) {
+      try {
+        await getGoogleDrive().files.update({
+          fileId: candidate.resumeDriveId,
+          supportsAllDrives: true,
+          requestBody: { trashed: true },
+        });
+      } catch (driveError) {
+        console.error("ADMIN_CANDIDATE_RESUME_TRASH_ERROR:", driveError);
+      }
+    }
+
+    return NextResponse.json({ success: true });
+  } catch (error) {
+    console.error("ADMIN_CANDIDATES_DELETE_ERROR:", error);
+    return NextResponse.json(
+      { success: false, message: "Unable to delete the candidate." },
       { status: 500 }
     );
   }

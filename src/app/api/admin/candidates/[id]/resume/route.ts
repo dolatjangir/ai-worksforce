@@ -1,8 +1,9 @@
 // Save as: app/api/admin/candidates/[id]/resume/route.ts
 import { NextRequest, NextResponse } from "next/server";
+import { Readable } from "node:stream";
 import { getToken } from "next-auth/jwt";
-import { google } from "googleapis";
 import { prisma } from "../../../../../../../lib/prisma";
+import { getGoogleDrive } from "../../../../../../../lib/google-drive";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -26,17 +27,6 @@ async function isAdmin(request: NextRequest) {
   return Boolean(admin);
 }
 
-// CHECK THIS: use the same Drive login as your resume upload code.
-// If you already have a Drive helper, use it here instead.
-function getDrive() {
-  const auth = new google.auth.OAuth2(
-    process.env.GOOGLE_CLIENT_ID,
-    process.env.GOOGLE_CLIENT_SECRET,
-  );
-  auth.setCredentials({ refresh_token: process.env.GOOGLE_REFRESH_TOKEN });
-  return google.drive({ version: "v3", auth });
-}
-
 const fail = (message: string, status: number) =>
   NextResponse.json({ success: false, message }, { status });
 
@@ -47,12 +37,15 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     const { id } = await params;
     const candidate = await prisma.jobseeker.findUnique({
       where: { id },
-      select: { resumeViewLink: true },
+      select: { resumeDriveId: true, resumeViewLink: true },
     });
-    const fileId = candidate?.resumeViewLink?.match(/(?:\/d\/|[?&]id=)([\w-]+)/)?.[1];
+    // Older records may only have the view link.
+    const fileId =
+      candidate?.resumeDriveId ||
+      candidate?.resumeViewLink?.match(/(?:\/d\/|[?&]id=)([\w-]+)/)?.[1];
     if (!fileId) return fail("Resume not found.", 404);
 
-    const drive = getDrive();
+    const drive = getGoogleDrive();
     const { data: file } = await drive.files.get({
       fileId,
       fields: "name,mimeType",
@@ -67,10 +60,10 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 
     const content = await drive.files.get(
       { fileId, alt: "media", supportsAllDrives: true },
-      { responseType: "arraybuffer" },
+      { responseType: "stream" },
     );
 
-    return new NextResponse(content.data as ArrayBuffer, {
+    return new NextResponse(Readable.toWeb(content.data as Readable) as ReadableStream, {
       headers: {
         "Content-Type": type,
         "Content-Disposition": `${download ? "attachment" : "inline"}; filename*=UTF-8''${encodeURIComponent(file.name || "resume")}`,

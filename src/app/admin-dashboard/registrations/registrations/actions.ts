@@ -284,7 +284,7 @@ export async function updateJobseeker(
     const fullName = getText(formData, "fullName");
     const phone = getText(formData, "phone");
     const qualification = getText(formData, "qualification");
-    const knowledgeLevel = getText(formData, "knowledgeLevel");
+    // const knowledgeLevel = getText(formData, "knowledgeLevel");
     const description = getText(formData, "description");
         const adminComment = getText(formData, "adminComment").slice(0, 2000) || null;
     if (!id || !fullName || !phone) {
@@ -300,7 +300,7 @@ export async function updateJobseeker(
         fullName,
         phone,
         qualification,
-        knowledgeLevel,
+        // knowledgeLevel, // hidden in Edit, so keep the saved value
         description,
          adminComment,
       },

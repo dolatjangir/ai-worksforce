@@ -43,6 +43,8 @@ type Props = {
 
 type Tab = "companies" | "jobseekers";
 
+const PAGE_SIZE = 10;
+
 type ModalState =
   | { type: "create-company" }
   | { type: "edit-company"; data: Company }
@@ -130,6 +132,7 @@ export default function RegistrationsTable({
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [modal, setModal] = useState<ModalState>(null);
+  const [page, setPage] = useState(1);
 
   const closeModal = useCallback(() => {
     setModal(null);
@@ -178,6 +181,11 @@ export default function RegistrationsTable({
       return matchesSearch && matchesStatus;
     });
   }, [jobseekers, search, statusFilter]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredJobseekers.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const pageStart = (currentPage - 1) * PAGE_SIZE;
+  const pagedJobseekers = filteredJobseekers.slice(pageStart, pageStart + PAGE_SIZE);
 
   const currentList =
     activeTab === "companies" ? filteredCompanies : filteredJobseekers;
@@ -229,6 +237,7 @@ export default function RegistrationsTable({
               setActiveTab("companies");
               setSearch("");
               setStatusFilter("ALL");
+              setPage(1);
             }}
             className={`border-b-2 px-4 py-3 text-sm font-semibold ${
               activeTab === "companies"
@@ -245,6 +254,7 @@ export default function RegistrationsTable({
               setActiveTab("jobseekers");
               setSearch("");
               setStatusFilter("ALL");
+              setPage(1);
             }}
             className={`border-b-2 px-4 py-3 text-sm font-semibold ${
               activeTab === "jobseekers"
@@ -273,7 +283,10 @@ export default function RegistrationsTable({
             <input
               type="search"
               value={search}
-              onChange={(event) => setSearch(event.target.value)}
+              onChange={(event) => {
+                setSearch(event.target.value);
+                setPage(1);
+              }}
               placeholder={
                 activeTab === "companies"
                   ? "Search company, email, phone..."
@@ -284,7 +297,10 @@ export default function RegistrationsTable({
 
             <select
               value={statusFilter}
-              onChange={(event) => setStatusFilter(event.target.value)}
+              onChange={(event) => {
+                setStatusFilter(event.target.value);
+                setPage(1);
+              }}
               className="rounded-xl border border-gray-200 px-4 py-2.5 text-sm outline-none focus:border-blue-500"
             >
               <option value="ALL">All Status</option>
@@ -405,10 +421,10 @@ export default function RegistrationsTable({
               </thead>
 
               <tbody className="divide-y divide-gray-100 text-sm">
-                {filteredJobseekers.map((jobseeker, index) => (
+                {pagedJobseekers.map((jobseeker, index) => (
                   <tr key={jobseeker.id} className="hover:bg-gray-50">
                     <td className="px-5 py-4 text-gray-500">
-                      {index + 1}
+                      {pageStart + index + 1}
                     </td>
                     <td className="px-5 py-4 font-semibold text-gray-900">
                       {jobseeker.fullName}
@@ -477,9 +493,35 @@ export default function RegistrationsTable({
         )}
 
         {/* Table Footer */}
-        <div className="border-t border-gray-100 px-5 py-4 text-xs text-gray-500">
-          Showing {currentList.length} registrations
-        </div>
+        {activeTab === "jobseekers" ? (
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-gray-100 px-5 py-4 text-xs text-gray-500">
+            <span>
+              Page {currentPage} of {totalPages} ({filteredJobseekers.length} jobseekers)
+            </span>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                disabled={currentPage === 1}
+                onClick={() => setPage(currentPage - 1)}
+                className="rounded-lg border border-gray-200 px-4 py-2 font-semibold text-gray-600 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Previous
+              </button>
+              <button
+                type="button"
+                disabled={currentPage === totalPages}
+                onClick={() => setPage(currentPage + 1)}
+                className="rounded-lg border border-gray-200 px-4 py-2 font-semibold text-gray-600 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Next
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="border-t border-gray-100 px-5 py-4 text-xs text-gray-500">
+            Showing {currentList.length} registrations
+          </div>
+        )}
       </div>
 
       {/* Modal */}
